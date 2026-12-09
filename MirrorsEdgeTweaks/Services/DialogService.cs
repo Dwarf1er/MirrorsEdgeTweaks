@@ -1,4 +1,4 @@
-using MaterialDesignThemes.Wpf;
+using DialogHostAvalonia;
 using MirrorsEdgeTweaks.Helpers;
 
 namespace MirrorsEdgeTweaks.Services
@@ -78,14 +78,7 @@ namespace MirrorsEdgeTweaks.Services
             await _dialogGate.WaitAsync();
             try
             {
-                var dispatcher = System.Windows.Application.Current.Dispatcher;
-                if (dispatcher.CheckAccess())
-                {
-                    return await DialogHost.Show(contentFactory(), "RootDialog");
-                }
-
-                // The outer await waits for the call to run on the UI thread, and the inner await waits for the dialog to close.
-                return await await dispatcher.InvokeAsync(() => DialogHost.Show(contentFactory(), "RootDialog"));
+                return await UiThread.InvokeAsync(() => DialogHost.Show(contentFactory(), DialogContent.RootDialogIdentifier));
             }
             finally
             {

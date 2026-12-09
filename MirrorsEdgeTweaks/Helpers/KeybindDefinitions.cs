@@ -16,7 +16,7 @@ namespace MirrorsEdgeTweaks.Helpers
     }
 
     // KeybindMap holds each keybind's commands and type under the name KeybindsViewModel looks up.
-    // Ue3KeyMap translates WPF key names into UE3 key names.
+    // Ue3KeyMap translates Avalonia key names, which match the WPF ones, into UE3 key names.
     public static class KeybindDefinitions
     {
         public static readonly Dictionary<string, KeybindInfo> KeybindMap = new Dictionary<string, KeybindInfo>
@@ -61,7 +61,7 @@ namespace MirrorsEdgeTweaks.Helpers
             { "OemMinus", "Underscore" }, { "OemPlus", "Equals" },
             { "OemBackslash", "Backslash" }, { "OemPipe", "Backslash" },
             { "OemOpenBrackets", "LeftBracket" }, { "OemCloseBrackets", "RightBracket" },
-            { "Return", "Enter" }, { "Enter", "Enter" }, { "Capital", "CapsLock" },
+            { "Return", "Enter" }, { "Enter", "Enter" }, { "Capital", "CapsLock" }, { "CapsLock", "CapsLock" },
             { "OemSemicolon", "Semicolon" }, { "OemQuotes", "Quote" },
             { "LeftShift", "LeftShift" }, { "RightShift", "RightShift" },
             { "OemComma", "Comma" }, { "OemPeriod", "Period" }, { "OemQuestion", "Slash" },

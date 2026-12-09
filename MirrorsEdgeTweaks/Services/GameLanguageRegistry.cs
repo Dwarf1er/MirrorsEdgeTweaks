@@ -3,6 +3,7 @@ using MirrorsEdgeTweaks.Helpers;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using System.Runtime.Versioning;
 using System.Security;
 using System.Text.RegularExpressions;
 
@@ -41,12 +42,16 @@ namespace MirrorsEdgeTweaks.Services
         private static readonly Regex LocalePattern = new(@"^[A-Za-z_]{2,8}\z");
 
         // A key whose permissions let the user change it needs no administrator prompt.
-        public bool WriteNeedsPermission => !Environment.IsPrivilegedProcess && !CanOpenKeyForWriting();
+        public bool WriteNeedsPermission => OperatingSystem.IsWindows() && !Environment.IsPrivilegedProcess && !CanOpenKeyForWriting();
 
         internal static bool IsValidLocale(string locale) => LocalePattern.IsMatch(locale);
 
         public string? ReadLocale()
         {
+            // The game only reads its language from the registry on Windows.
+            if (!OperatingSystem.IsWindows())
+                return null;
+
             try
             {
                 using RegistryKey machine = OpenMachineView();
@@ -69,6 +74,9 @@ namespace MirrorsEdgeTweaks.Services
         {
             if (!IsValidLocale(locale))
                 throw new ArgumentException($"'{locale}' is not a locale value that the game recognises.", nameof(locale));
+
+            if (!OperatingSystem.IsWindows())
+                throw new UserFacingException(WriteFailedMessage, new PlatformNotSupportedException("The game's registry language setting is only available on Windows."));
 
             if (!WriteNeedsPermission)
             {
@@ -110,6 +118,7 @@ namespace MirrorsEdgeTweaks.Services
             return LocaleWriteResult.Written;
         }
 
+        [SupportedOSPlatform("windows")]
         private static bool CanOpenKeyForWriting()
         {
             try
@@ -124,6 +133,7 @@ namespace MirrorsEdgeTweaks.Services
             }
         }
 
+        [SupportedOSPlatform("windows")]
         private static void WriteDirectly(string locale)
         {
             try
@@ -138,6 +148,7 @@ namespace MirrorsEdgeTweaks.Services
             }
         }
 
+        [SupportedOSPlatform("windows")]
         private static RegistryKey OpenMachineView() =>
             RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
     }

@@ -1,27 +1,40 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Platform.Storage;
+
 namespace MirrorsEdgeTweaks.Services
 {
     public interface IFolderPickerService
     {
-        string? PickFolder(string description, string? initialPath);
+        Task<string?> PickFolderAsync(string description, string? initialPath);
     }
 
     public class FolderPickerService : IFolderPickerService
     {
-        public string? PickFolder(string description, string? initialPath)
+        public async Task<string?> PickFolderAsync(string description, string? initialPath)
         {
-            using var dialog = new System.Windows.Forms.FolderBrowserDialog();
-            dialog.Description = description;
-            dialog.UseDescriptionForTitle = true;
-
-            if (!string.IsNullOrEmpty(initialPath))
+            var window = (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
+            if (window == null)
             {
-                dialog.SelectedPath = initialPath;
+                return null;
             }
 
-            System.Windows.Forms.DialogResult result = dialog.ShowDialog();
-            return result == System.Windows.Forms.DialogResult.OK && !string.IsNullOrWhiteSpace(dialog.SelectedPath)
-                ? dialog.SelectedPath
-                : null;
+            IStorageProvider storage = TopLevel.GetTopLevel(window)!.StorageProvider;
+            var options = new FolderPickerOpenOptions
+            {
+                Title = description,
+                AllowMultiple = false
+            };
+
+            if (!string.IsNullOrEmpty(initialPath) && Directory.Exists(initialPath))
+            {
+                options.SuggestedStartLocation = await storage.TryGetFolderFromPathAsync(initialPath);
+            }
+
+            IReadOnlyList<IStorageFolder> folders = await storage.OpenFolderPickerAsync(options);
+            string? selectedPath = folders.Count > 0 ? folders[0].TryGetLocalPath() : null;
+            return string.IsNullOrWhiteSpace(selectedPath) ? null : selectedPath;
         }
     }
 }

@@ -1,7 +1,7 @@
 using MirrorsEdgeTweaks.Helpers;
 using MirrorsEdgeTweaks.Services;
 using System.IO;
-using Brushes = System.Windows.Media.Brushes;
+using Brushes = Avalonia.Media.Brushes;
 
 namespace MirrorsEdgeTweaks.ViewModels
 {
@@ -255,9 +255,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                     return;
                 }
 
-                var dispatcher = System.Windows.Application.Current.Dispatcher;
-
-                await dispatcher.InvokeAsync(() =>
+                await UiThread.InvokeAsync(() =>
                 {
                     _downloadProgress.IsDownloadProgressIndeterminate = true;
                     _downloadProgress.IsDownloadProgressVisible = true;
@@ -286,7 +284,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                     }
                 });
 
-                await dispatcher.InvokeAsync(() =>
+                await UiThread.InvokeAsync(() =>
                 {
                     UpdateHighResFixStatus(selectedResolution.Width, wasUIScalingActive);
                     _downloadProgress.IsDownloadProgressVisible = false;

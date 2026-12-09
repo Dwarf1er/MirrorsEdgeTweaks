@@ -1,0 +1,29 @@
+[tools]
+dotnet = "10.0.405"
+
+[env]
+DOTNET_CLI_TELEMETRY_OPTOUT = "1"
+DOTNET_NOLOGO = "1"
+
+[tasks.restore]
+run = "dotnet restore MirrorsEdgeTweaks.slnx"
+
+[tasks.build]
+depends = ["restore"]
+run = "dotnet build MirrorsEdgeTweaks.slnx --no-restore"
+
+[tasks.run]
+run = "dotnet run --project MirrorsEdgeTweaks/MirrorsEdgeTweaks.csproj"
+
+[tasks.test]
+depends = ["build"]
+run = "dotnet test --solution MirrorsEdgeTweaks.slnx --no-build"
+
+[tasks.publish-linux]
+description = "Publish a self-contained linux-x64 single-file build to publish/"
+run = "dotnet publish MirrorsEdgeTweaks/MirrorsEdgeTweaks.csproj -c Release -r linux-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish"
+
+[tasks.appimage]
+description = "Pack the linux-x64 build into dist/MirrorsEdgeTweaks-x86_64.AppImage"
+depends = ["publish-linux"]
+run = "mkdir -p dist && packaging/linux/build-appimage.sh \"publish/Mirror's Edge Tweaks\" \"$PWD/dist/MirrorsEdgeTweaks-x86_64.AppImage\""

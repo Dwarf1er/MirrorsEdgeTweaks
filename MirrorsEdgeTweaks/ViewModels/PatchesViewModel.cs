@@ -13,11 +13,11 @@ namespace MirrorsEdgeTweaks.ViewModels
         private readonly UnlockedConfigsViewModel _unlockedConfigs;
 
         [ObservableProperty] private string _loggingPatchStatus = "N/A";
-        [ObservableProperty] private System.Windows.Media.Brush _loggingPatchStatusForeground = System.Windows.Media.Brushes.Gray;
+        [ObservableProperty] private Avalonia.Media.IBrush _loggingPatchStatusForeground = Avalonia.Media.Brushes.Gray;
         [ObservableProperty] private string _multiInstancePatchStatus = "N/A";
-        [ObservableProperty] private System.Windows.Media.Brush _multiInstancePatchStatusForeground = System.Windows.Media.Brushes.Gray;
+        [ObservableProperty] private Avalonia.Media.IBrush _multiInstancePatchStatusForeground = Avalonia.Media.Brushes.Gray;
         [ObservableProperty] private string _ambiguousBypassPatchStatus = "N/A";
-        [ObservableProperty] private System.Windows.Media.Brush _ambiguousBypassPatchStatusForeground = System.Windows.Media.Brushes.Gray;
+        [ObservableProperty] private Avalonia.Media.IBrush _ambiguousBypassPatchStatusForeground = Avalonia.Media.Brushes.Gray;
 
         public PatchesViewModel(
             IDialogService dialogService,
@@ -37,13 +37,15 @@ namespace MirrorsEdgeTweaks.ViewModels
             AmbiguousBypassPatchStatusForeground = BodyLightBrush();
         }
 
-        private static System.Windows.Media.Brush PatchedBrush() =>
-            new System.Windows.Media.SolidColorBrush(
-                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#4CAF50"));
+        private static Avalonia.Media.IBrush PatchedBrush() =>
+            new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse("#4CAF50"));
 
-        private static System.Windows.Media.Brush BodyLightBrush() =>
-            System.Windows.Application.Current.TryFindResource("MaterialDesignBodyLight") as System.Windows.Media.Brush
-            ?? System.Windows.Media.Brushes.Gray;
+        private static Avalonia.Media.IBrush BodyLightBrush() =>
+            (Avalonia.Application.Current is { } app
+                && app.TryGetResource("MaterialBodyLightBrush", app.ActualThemeVariant, out object? resource)
+                ? resource as Avalonia.Media.IBrush
+                : null)
+            ?? Avalonia.Media.Brushes.Gray;
 
         private string? GetExePathIfPresent()
         {
@@ -348,14 +350,14 @@ namespace MirrorsEdgeTweaks.ViewModels
             return exePath;
         }
 
-        private void SetUnlockedConfigsState(string status, System.Windows.Media.Brush foreground, bool isPatchEnabled, bool isUnpatchEnabled)
+        private void SetUnlockedConfigsState(string status, Avalonia.Media.IBrush foreground, bool isPatchEnabled, bool isUnpatchEnabled)
         {
             if (_session.IsProcessingGameDirectory)
             {
                 return;
             }
 
-            System.Windows.Application.Current.Dispatcher.Invoke(() =>
+            UiThread.Invoke(() =>
             {
                 _unlockedConfigs.UnlockedConfigsStatus = status;
                 _unlockedConfigs.UnlockedConfigsStatusForeground = foreground;
@@ -375,14 +377,14 @@ namespace MirrorsEdgeTweaks.ViewModels
             string exePath = Path.Combine(gameDir, "Binaries", "MirrorsEdge.exe");
             if (!_fileService.FileExists(exePath))
             {
-                SetUnlockedConfigsState("N/A (EXE not found)", System.Windows.Media.Brushes.Gray, false, false);
+                SetUnlockedConfigsState("N/A (EXE not found)", Avalonia.Media.Brushes.Gray, false, false);
                 return;
             }
 
             try { ApplyUnlockedConfigsState(ConfigUnlockHelper.GetState(exePath)); }
             catch (Exception ex)
             {
-                SetUnlockedConfigsState("Error reading EXE", System.Windows.Media.Brushes.Red, false, false);
+                SetUnlockedConfigsState("Error reading EXE", Avalonia.Media.Brushes.Red, false, false);
                 _gameStatus.Status = $"Error checking config patch status: {ex.Message}";
             }
         }
@@ -398,14 +400,14 @@ namespace MirrorsEdgeTweaks.ViewModels
             string exePath = Path.Combine(gameDir, "Binaries", "MirrorsEdge.exe");
             if (!_fileService.FileExists(exePath))
             {
-                SetUnlockedConfigsState("N/A (EXE not found)", System.Windows.Media.Brushes.Gray, false, false);
+                SetUnlockedConfigsState("N/A (EXE not found)", Avalonia.Media.Brushes.Gray, false, false);
                 return;
             }
 
             try { ApplyUnlockedConfigsState(await Task.Run(() => ConfigUnlockHelper.GetState(exePath))); }
             catch (Exception ex)
             {
-                SetUnlockedConfigsState("Error reading EXE", System.Windows.Media.Brushes.Red, false, false);
+                SetUnlockedConfigsState("Error reading EXE", Avalonia.Media.Brushes.Red, false, false);
                 _gameStatus.Status = $"Error checking config patch status: {ex.Message}";
             }
         }
@@ -415,16 +417,16 @@ namespace MirrorsEdgeTweaks.ViewModels
             switch (state)
             {
                 case ConfigUnlockState.Patched:
-                    SetUnlockedConfigsState("Patched", System.Windows.Media.Brushes.Green, true, true);
+                    SetUnlockedConfigsState("Patched", Avalonia.Media.Brushes.Green, true, true);
                     break;
                 case ConfigUnlockState.Unpatched:
-                    SetUnlockedConfigsState("Unpatched", System.Windows.Media.Brushes.Gray, true, true);
+                    SetUnlockedConfigsState("Unpatched", Avalonia.Media.Brushes.Gray, true, true);
                     break;
                 case ConfigUnlockState.Mixed:
-                    SetUnlockedConfigsState("Partially Patched", System.Windows.Media.Brushes.DarkOrange, true, true);
+                    SetUnlockedConfigsState("Partially Patched", Avalonia.Media.Brushes.DarkOrange, true, true);
                     break;
                 default:
-                    SetUnlockedConfigsState("Not Applicable", System.Windows.Media.Brushes.Gray, false, false);
+                    SetUnlockedConfigsState("Not Applicable", Avalonia.Media.Brushes.Gray, false, false);
                     break;
             }
         }

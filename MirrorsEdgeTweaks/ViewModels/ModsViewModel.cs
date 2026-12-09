@@ -64,16 +64,15 @@ namespace MirrorsEdgeTweaks.ViewModels
                 return;
             }
 
-            var dispatcher = System.Windows.Application.Current.Dispatcher;
             var gameDir = _session.Config.GameDirectoryPath;
 
             if (string.IsNullOrEmpty(gameDir))
             {
                 _isTweaksScriptsInstalled = false;
-                dispatcher.Invoke(() =>
+                UiThread.Invoke(() =>
                 {
                     _tweaksScripts.TweaksScriptsStatus = "N/A";
-                    _tweaksScripts.TweaksScriptsStatusForeground = System.Windows.Media.Brushes.Gray;
+                    _tweaksScripts.TweaksScriptsStatusForeground = Avalonia.Media.Brushes.Gray;
                 });
                 UpdateTweaksScriptsDependencyUI(isTweaksScriptsInstalled: false);
                 return;
@@ -81,7 +80,7 @@ namespace MirrorsEdgeTweaks.ViewModels
 
             _isTweaksScriptsInstalled = IsTweaksScriptsInstalled();
             _installedTweaksScriptsVersion = _isTweaksScriptsInstalled ? ReadInstalledTweaksScriptsVersion(gameDir) : null;
-            dispatcher.Invoke(ShowTweaksScriptsStatus);
+            UiThread.Invoke(ShowTweaksScriptsStatus);
 
             UpdateTweaksScriptsDependencyUI(_isTweaksScriptsInstalled);
         }
@@ -94,14 +93,14 @@ namespace MirrorsEdgeTweaks.ViewModels
             if (updateAvailable)
             {
                 _tweaksScripts.TweaksScriptsStatus = "Update Available";
-                _tweaksScripts.TweaksScriptsStatusForeground = System.Windows.Media.Brushes.Orange;
+                _tweaksScripts.TweaksScriptsStatusForeground = Avalonia.Media.Brushes.Orange;
             }
             else
             {
                 _tweaksScripts.TweaksScriptsStatus = _isTweaksScriptsInstalled ? "Installed" : "Not Installed";
                 _tweaksScripts.TweaksScriptsStatusForeground = _isTweaksScriptsInstalled
-                    ? System.Windows.Media.Brushes.Green
-                    : System.Windows.Media.Brushes.Gray;
+                    ? Avalonia.Media.Brushes.Green
+                    : Avalonia.Media.Brushes.Gray;
             }
         }
 
@@ -161,15 +160,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                 _tweaksScripts.IsTweaksScriptsUIDependencyTextVisible = hasGameDirectory && !canInstallTweaksScriptsUi;
             }
 
-            var dispatcher = System.Windows.Application.Current.Dispatcher;
-            if (dispatcher.CheckAccess())
-            {
-                ApplyDependencyState();
-            }
-            else
-            {
-                dispatcher.Invoke(ApplyDependencyState);
-            }
+            UiThread.Invoke(ApplyDependencyState);
         }
 
         public void RefreshTweaksScriptsUIStatus()
@@ -188,26 +179,26 @@ namespace MirrorsEdgeTweaks.ViewModels
                 {
                     case TweaksScriptsUIInstallState.InstalledMemm:
                         _tweaksScripts.TweaksScriptsUIStatus = "Installed (MEMM)";
-                        _tweaksScripts.TweaksScriptsUIStatusForeground = System.Windows.Media.Brushes.Green;
+                        _tweaksScripts.TweaksScriptsUIStatusForeground = Avalonia.Media.Brushes.Green;
                         break;
                     case TweaksScriptsUIInstallState.InstalledRegular:
                         _tweaksScripts.TweaksScriptsUIStatus = "Installed (regular)";
-                        _tweaksScripts.TweaksScriptsUIStatusForeground = System.Windows.Media.Brushes.Green;
+                        _tweaksScripts.TweaksScriptsUIStatusForeground = Avalonia.Media.Brushes.Green;
                         break;
                     case TweaksScriptsUIInstallState.PartiallyInstalled:
                         _tweaksScripts.TweaksScriptsUIStatus = "Partially Installed";
-                        _tweaksScripts.TweaksScriptsUIStatusForeground = System.Windows.Media.Brushes.Orange;
+                        _tweaksScripts.TweaksScriptsUIStatusForeground = Avalonia.Media.Brushes.Orange;
                         break;
                     default:
                         _tweaksScripts.TweaksScriptsUIStatus = "Not Installed";
-                        _tweaksScripts.TweaksScriptsUIStatusForeground = System.Windows.Media.Brushes.Gray;
+                        _tweaksScripts.TweaksScriptsUIStatusForeground = Avalonia.Media.Brushes.Gray;
                         break;
                 }
             }
             catch (Exception)
             {
                 _tweaksScripts.TweaksScriptsUIStatus = "N/A";
-                _tweaksScripts.TweaksScriptsUIStatusForeground = System.Windows.Media.Brushes.Gray;
+                _tweaksScripts.TweaksScriptsUIStatusForeground = Avalonia.Media.Brushes.Gray;
             }
             finally
             {
@@ -570,24 +561,22 @@ namespace MirrorsEdgeTweaks.ViewModels
             _gameStatus.IsGameTweaksEnabled = false;
             _gameStatus.Status = "Uninstalling console...";
 
-            var dispatcher = System.Windows.Application.Current.Dispatcher;
-
             try
             {
                 await Task.Run(() =>
                 {
-                    dispatcher.Invoke(() => _gameStatus.Status = "Reverting config files...");
+                    UiThread.Invoke(() => _gameStatus.Status = "Reverting config files...");
                     ConfigFileHelper.ModifyIniFile(tdEngineIni, "Engine.Engine", "ConsoleClassName", "TdGame.TdConsole");
                     ConfigFileHelper.ModifyIniFile(tdInputIni, "Engine.Console", "TypeKey", "None");
 
-                    dispatcher.Invoke(() => _gameStatus.Status = "Deleting console package...");
+                    UiThread.Invoke(() => _gameStatus.Status = "Deleting console package...");
                     string consolePackagePath = Path.Combine(gameDir, "TdGame", "CookedPC", "MirrorsEdgeConsole.u");
                     if (_fileService.FileExists(consolePackagePath))
                     {
                         _fileService.DeleteFile(consolePackagePath);
                     }
 
-                    dispatcher.Invoke(() => _gameStatus.Status = "Patching Engine.u...");
+                    UiThread.Invoke(() => _gameStatus.Status = "Patching Engine.u...");
                     PatchUtility.PatchPreservingAttributes(enginePackagePath, [(consoleHeightOffset, BitConverter.GetBytes(0.75f))]);
                 });
 

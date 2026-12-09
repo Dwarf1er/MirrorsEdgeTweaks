@@ -1,10 +1,13 @@
-using MaterialDesignThemes.Wpf;
-using System.Windows;
-using System.Windows.Media;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 namespace MirrorsEdgeTweaks.Helpers
 {
-    public class KeybindCaptureDialog : System.Windows.Controls.UserControl
+    public class KeybindCaptureDialog : DialogContent
     {
         private readonly Dictionary<string, string> _ue3KeyMap;
 
@@ -13,103 +16,69 @@ namespace MirrorsEdgeTweaks.Helpers
             _ue3KeyMap = ue3KeyMap;
             Focusable = true;
 
-            var rootBorder = new System.Windows.Controls.Border
-            {
-                BorderBrush = System.Windows.Media.Brushes.LightGray,
-                BorderThickness = new System.Windows.Thickness(1),
-                CornerRadius = new System.Windows.CornerRadius(8),
-                Background = System.Windows.Media.Brushes.White,
-                Padding = new System.Windows.Thickness(20),
-                MaxWidth = 500,
-                MinWidth = 300
-            };
+            var buttonPanel = CreateButtonPanel();
+            buttonPanel.Children.Add(CreateButton("Clear", ""));
+            buttonPanel.Children.Add(CreateButton("Cancel", null, outlined: true));
 
-            var stack = new System.Windows.Controls.StackPanel();
-
-            var title = new System.Windows.Controls.TextBlock
-            {
-                Text = "Set Keybind",
-                FontSize = 18,
-                FontWeight = FontWeights.Bold,
-                Margin = new System.Windows.Thickness(0, 0, 0, 16)
-            };
-
-            var instruction = new System.Windows.Controls.TextBlock
-            {
-                Text = "Press any key, mouse button, or scroll wheel.\n\nPress Escape to cancel.\n\nPress Backspace or Delete to clear the binding.",
-                TextWrapping = TextWrapping.Wrap,
-                Margin = new System.Windows.Thickness(0, 0, 0, 16),
-                MaxWidth = 450
-            };
-
-            var buttonPanel = new System.Windows.Controls.StackPanel
-            {
-                Orientation = System.Windows.Controls.Orientation.Horizontal,
-                HorizontalAlignment = System.Windows.HorizontalAlignment.Right
-            };
-
-            var clearButton = new System.Windows.Controls.Button
-            {
-                Content = "Clear",
-                Margin = new System.Windows.Thickness(0, 0, 8, 0),
-                Style = (Style)System.Windows.Application.Current.FindResource("MaterialDesignRaisedButton")
-            };
-            clearButton.Click += (s, e) => DialogHost.CloseDialogCommand.Execute("", clearButton);
-
-            var cancelButton = new System.Windows.Controls.Button
-            {
-                Content = "Cancel",
-                Style = (Style)System.Windows.Application.Current.FindResource("MaterialDesignOutlinedButton")
-            };
-            cancelButton.Click += (s, e) => DialogHost.CloseDialogCommand.Execute(null, cancelButton);
-
-            buttonPanel.Children.Add(clearButton);
-            buttonPanel.Children.Add(cancelButton);
-
-            stack.Children.Add(title);
-            stack.Children.Add(instruction);
+            var stack = new StackPanel();
+            stack.Children.Add(CreateTitle("Set Keybind"));
+            stack.Children.Add(CreateMessage(
+                "Press any key, mouse button, or scroll wheel.\n\nPress Escape to cancel.\n\nPress Backspace or Delete to clear the binding."));
             stack.Children.Add(buttonPanel);
 
-            rootBorder.Child = stack;
-            Content = rootBorder;
+            Content = CreateCard(stack);
 
-            Loaded += (s, e) =>
-            {
-                Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new System.Action(() =>
-                {
-                    Focus();
-                    System.Windows.Input.Keyboard.Focus(this);
-                    System.Windows.Input.Mouse.Capture(this, System.Windows.Input.CaptureMode.SubTree);
-                }));
-            };
-
-            PreviewKeyDown += OnPreviewKeyDown;
-            PreviewMouseDown += OnPreviewMouseDown;
-            PreviewMouseWheel += OnPreviewMouseWheel;
+            Loaded += OnLoaded;
+            Unloaded += OnUnloaded;
         }
 
-        private void OnPreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        // The handlers tunnel from the window, so input anywhere is captured while the dialog is open,
+        // including clicks on the overlay outside the card.
+        private TopLevel? _topLevel;
+
+        private void OnLoaded(object? sender, RoutedEventArgs e)
+        {
+            _topLevel = TopLevel.GetTopLevel(this);
+            if (_topLevel != null)
+            {
+                _topLevel.AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+                _topLevel.AddHandler(PointerPressedEvent, OnPreviewPointerPressed, RoutingStrategies.Tunnel);
+                _topLevel.AddHandler(PointerWheelChangedEvent, OnPreviewPointerWheelChanged, RoutingStrategies.Tunnel);
+            }
+            Dispatcher.UIThread.Post(() => Focus(), DispatcherPriority.Input);
+        }
+
+        private void OnUnloaded(object? sender, RoutedEventArgs e)
+        {
+            if (_topLevel == null)
+                return;
+
+            _topLevel.RemoveHandler(KeyDownEvent, OnPreviewKeyDown);
+            _topLevel.RemoveHandler(PointerPressedEvent, OnPreviewPointerPressed);
+            _topLevel.RemoveHandler(PointerWheelChangedEvent, OnPreviewPointerWheelChanged);
+            _topLevel = null;
+        }
+
+        private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
         {
             e.Handled = true;
 
-            var key = e.Key == System.Windows.Input.Key.System ? e.SystemKey : e.Key;
+            var key = e.Key;
 
-            if (key == System.Windows.Input.Key.Escape)
+            if (key == Key.Escape)
             {
-                DialogHost.CloseDialogCommand.Execute(null, this);
+                Close(null);
                 return;
             }
 
-            if (key == System.Windows.Input.Key.Back || key == System.Windows.Input.Key.Delete)
+            if (key == Key.Back || key == Key.Delete)
             {
-                DialogHost.CloseDialogCommand.Execute("", this);
+                Close("");
                 return;
             }
 
-            if (key == System.Windows.Input.Key.LeftCtrl || key == System.Windows.Input.Key.RightCtrl ||
-                key == System.Windows.Input.Key.LeftAlt || key == System.Windows.Input.Key.RightAlt ||
-                key == System.Windows.Input.Key.LeftShift || key == System.Windows.Input.Key.RightShift ||
-                key == System.Windows.Input.Key.LWin || key == System.Windows.Input.Key.RWin)
+            if (key is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt
+                or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin)
             {
                 return;
             }
@@ -129,56 +98,42 @@ namespace MirrorsEdgeTweaks.Helpers
                 return;
             }
 
-            DialogHost.CloseDialogCommand.Execute(ue3Key, this);
+            Close(ue3Key);
         }
 
-        private void OnPreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        private void OnPreviewPointerPressed(object? sender, PointerPressedEventArgs e)
         {
-            if (IsWithinButton(e.OriginalSource as DependencyObject))
+            if (IsWithinButton(e.Source as Visual))
                 return;
 
             e.Handled = true;
 
-            string ue3Key;
-            switch (e.ChangedButton)
+            string? ue3Key = e.GetCurrentPoint(this).Properties.PointerUpdateKind switch
             {
-                case System.Windows.Input.MouseButton.Left:
-                    ue3Key = "LeftMouseButton";
-                    break;
-                case System.Windows.Input.MouseButton.Right:
-                    ue3Key = "RightMouseButton";
-                    break;
-                case System.Windows.Input.MouseButton.Middle:
-                    ue3Key = "MiddleMouseButton";
-                    break;
-                case System.Windows.Input.MouseButton.XButton1:
-                    ue3Key = "ThumbMouseButton";
-                    break;
-                case System.Windows.Input.MouseButton.XButton2:
-                    ue3Key = "ThumbMouseButton2";
-                    break;
-                default:
-                    return;
-            }
+                PointerUpdateKind.LeftButtonPressed => "LeftMouseButton",
+                PointerUpdateKind.RightButtonPressed => "RightMouseButton",
+                PointerUpdateKind.MiddleButtonPressed => "MiddleMouseButton",
+                PointerUpdateKind.XButton1Pressed => "ThumbMouseButton",
+                PointerUpdateKind.XButton2Pressed => "ThumbMouseButton2",
+                _ => null
+            };
 
-            DialogHost.CloseDialogCommand.Execute(ue3Key, this);
+            if (ue3Key != null)
+                Close(ue3Key);
         }
 
-        private void OnPreviewMouseWheel(object sender, System.Windows.Input.MouseWheelEventArgs e)
+        private void OnPreviewPointerWheelChanged(object? sender, PointerWheelEventArgs e)
         {
             e.Handled = true;
-            string ue3Key = e.Delta > 0 ? "MouseScrollUp" : "MouseScrollDown";
-            DialogHost.CloseDialogCommand.Execute(ue3Key, this);
+            Close(e.Delta.Y > 0 ? "MouseScrollUp" : "MouseScrollDown");
         }
 
-        private static bool IsWithinButton(DependencyObject? source)
+        private static bool IsWithinButton(Visual? source)
         {
-            var current = source;
-            while (current != null)
+            for (var current = source; current != null; current = current.GetVisualParent())
             {
-                if (current is System.Windows.Controls.Button)
+                if (current is Button)
                     return true;
-                current = VisualTreeHelper.GetParent(current);
             }
             return false;
         }

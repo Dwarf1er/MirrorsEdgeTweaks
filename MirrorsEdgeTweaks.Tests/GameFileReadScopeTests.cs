@@ -1,7 +1,7 @@
 using MirrorsEdgeTweaks.Helpers;
 using MirrorsEdgeTweaks.Services;
 using MirrorsEdgeTweaks.Tests.TestSupport;
-using System.Windows.Threading;
+using Avalonia.Threading;
 
 namespace MirrorsEdgeTweaks.Tests
 {
@@ -121,37 +121,25 @@ namespace MirrorsEdgeTweaks.Tests
 
         // GameDataService raises PackagesReloaded on a worker thread, and its handlers run on the UI thread through Dispatcher.Invoke.
         [Fact]
-        public void Scope_FlowsIntoDispatcherInvoke_FromAWorkerThread()
+        public async Task Scope_FlowsIntoDispatcherInvoke_FromAWorkerThread()
         {
             string path = CreateFile("Engine.u", [1, 2, 3]);
             byte[]? onWorker = null;
             byte[]? onDispatcher = null;
 
-            StaWpfTestRunner.Run(() =>
+            var session = HeadlessAvalonia.Session;
+            await session.Dispatch(async () =>
             {
-                Dispatcher dispatcher = Dispatcher.CurrentDispatcher;
-                var frame = new DispatcherFrame();
-
-                Task worker = Task.Run(() =>
+                await Task.Run(() =>
                 {
-                    try
+                    using (GameFileReadScope.Begin())
                     {
-                        using (GameFileReadScope.Begin())
-                        {
-                            onWorker = GameFileReadScope.ReadAllBytes(path);
-                            dispatcher.Invoke(() => onDispatcher = GameFileReadScope.ReadAllBytes(path));
-                        }
-                    }
-                    finally
-                    {
-                        frame.Continue = false;
+                        onWorker = GameFileReadScope.ReadAllBytes(path);
+                        Dispatcher.UIThread.Invoke(() => onDispatcher = GameFileReadScope.ReadAllBytes(path));
                     }
                 });
-
-                Dispatcher.PushFrame(frame);
-                worker.GetAwaiter().GetResult();
-                dispatcher.InvokeShutdown();
-            });
+                return true;
+            }, TestContext.Current.CancellationToken);
 
             Assert.NotNull(onWorker);
             Assert.Same(onWorker, onDispatcher);

@@ -6,8 +6,8 @@ namespace MirrorsEdgeTweaks.Tests
 {
     public class PendingReapplyStoreTests
     {
-        private const string GameDir = @"C:\Games\Mirror's Edge";
-        private const string OtherGameDir = @"D:\Mirror's Edge";
+        private static readonly string GameDir = TestPaths.Rooted("Games", "Mirror's Edge");
+        private static readonly string OtherGameDir = TestPaths.Rooted("Other", "Mirror's Edge");
 
         [Fact]
         public void Load_RoundTripsEverySnapshotField()
@@ -44,7 +44,7 @@ namespace MirrorsEdgeTweaks.Tests
 
             store.Save(GameDir, new TweakSnapshot { Fov = 100f });
 
-            Assert.Equal(100f, store.Load(GameDir.ToUpperInvariant() + @"\")?.Fov);
+            Assert.Equal(100f, store.Load(GameDir.ToUpperInvariant() + Path.DirectorySeparatorChar)?.Fov);
             Assert.Null(store.Load(OtherGameDir));
         }
 

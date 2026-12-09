@@ -139,7 +139,7 @@ namespace MirrorsEdgeTweaks.Helpers
         {
             try
             {
-                string? fileVersion = FileVersionInfo.GetVersionInfo(exePath).FileVersion;
+                string? fileVersion = PeVersionInfo.GetVersionInfo(exePath).FileVersion;
                 if (string.IsNullOrEmpty(fileVersion))
                     return null;
 

@@ -567,9 +567,9 @@ namespace MirrorsEdgeTweaks.Tests
             return zip;
         }
 
-        // Windows' version.dll names a product other than NVIDIA's loader, as another mod's loader does.
+        // The loader names a product other than NVIDIA's, as another mod's loader does.
         private static void InstallOtherModLoader(string game) =>
-            File.Copy(Path.Combine(Environment.SystemDirectory, "version.dll"), Path.Combine(Binaries(game), "PhysXLoader.dll"), overwrite: true);
+            File.WriteAllBytes(Path.Combine(Binaries(game), "PhysXLoader.dll"), SyntheticVersionedPe.Build("Some Other Mod"));
 
         private static string Binaries(string game) => Path.Combine(game, "Binaries");
 

@@ -5,6 +5,6 @@ namespace MirrorsEdgeTweaks.ViewModels
     public partial class ConsoleViewModel : ObservableObject
     {
         [ObservableProperty] private string _consoleStatus = "Not Installed";
-        [ObservableProperty] private System.Windows.Media.Brush _consoleStatusForeground = System.Windows.Media.Brushes.Gray;
+        [ObservableProperty] private Avalonia.Media.IBrush _consoleStatusForeground = Avalonia.Media.Brushes.Gray;
     }
 }

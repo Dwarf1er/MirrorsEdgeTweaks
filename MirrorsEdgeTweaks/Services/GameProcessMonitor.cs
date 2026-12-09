@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using System.Windows.Threading;
+using Avalonia.Threading;
 
 namespace MirrorsEdgeTweaks.Services
 {

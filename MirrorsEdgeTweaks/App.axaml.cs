@@ -1,12 +1,16 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using MirrorsEdgeTweaks.Services;
 using MirrorsEdgeTweaks.ViewModels;
 using System.IO;
-using System.Windows;
 
 namespace MirrorsEdgeTweaks
 {
-    public partial class App : System.Windows.Application
+    public partial class App : Application
     {
         private const string SingleInstanceMutexName = "MirrorsEdgeTweaks_SingleInstance";
 
@@ -17,20 +21,26 @@ namespace MirrorsEdgeTweaks
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "MirrorsEdgeTweaks", "logs");
 
-        protected override void OnStartup(StartupEventArgs e)
+        public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+        public override void OnFrameworkInitializationCompleted()
         {
-            base.OnStartup(e);
+            base.OnFrameworkInitializationCompleted();
+
+            if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime desktop)
+                return;
+
+            desktop.Exit += (_, _) => OnExit();
 
             // A second instance could corrupt the game files or metweaksconfig.ini by writing them alongside the first.
             _singleInstanceMutex = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out bool isFirstInstance);
             if (!isFirstInstance)
             {
-                System.Windows.MessageBox.Show(
-                    "Mirror's Edge Tweaks is already running.\n\nSwitch to the existing window to continue.",
+                var notice = CreateNoticeWindow(
                     "Mirror's Edge Tweaks",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Information);
-                Shutdown();
+                    "Mirror's Edge Tweaks is already running.\n\nSwitch to the existing window to continue.");
+                notice.Closed += (_, _) => desktop.Shutdown();
+                desktop.MainWindow = notice;
                 return;
             }
 
@@ -40,30 +50,57 @@ namespace MirrorsEdgeTweaks
             ConfigureServices(services);
             _services = services.BuildServiceProvider();
 
-            var window = _services.GetRequiredService<MainWindow>();
-            window.Show();
+            desktop.MainWindow = _services.GetRequiredService<MainWindow>();
         }
 
-        protected override void OnExit(ExitEventArgs e)
+        private void OnExit()
         {
             _services?.Dispose();
             _singleInstanceMutex?.Dispose();
-            base.OnExit(e);
+        }
+
+        // A plain window for messages shown before or outside the main window's DialogHost.
+        private static Window CreateNoticeWindow(string title, string message)
+        {
+            var okButton = new Button
+            {
+                Content = "OK",
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
+                Margin = new Thickness(0, 16, 0, 0)
+            };
+            var panel = new StackPanel { Margin = new Thickness(20) };
+            panel.Children.Add(new TextBlock { Text = message, TextWrapping = Avalonia.Media.TextWrapping.Wrap });
+            panel.Children.Add(okButton);
+
+            var window = new Window
+            {
+                Title = title,
+                Content = panel,
+                Width = 420,
+                SizeToContent = SizeToContent.Height,
+                CanResize = false,
+                WindowStartupLocation = WindowStartupLocation.CenterScreen
+            };
+            okButton.Click += (_, _) => window.Close();
+            return window;
         }
 
         private void RegisterGlobalExceptionHandlers()
         {
             // UI thread exceptions are logged and shown, and the app keeps running,
             // so a failed binding or command does not end a patching session.
-            DispatcherUnhandledException += (_, args) =>
+            Dispatcher.UIThread.UnhandledException += (_, args) =>
             {
                 LogCrash("DispatcherUnhandledException", args.Exception);
-                System.Windows.MessageBox.Show(
-                    "Mirror's Edge Tweaks ran into an unexpected error. " +
-                    $"A crash log with the details was written to:\n{CrashLogDirectory}",
+                var owner = (ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow;
+                var notice = CreateNoticeWindow(
                     "Mirror's Edge Tweaks - Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                    "Mirror's Edge Tweaks ran into an unexpected error. " +
+                    $"A crash log with the details was written to:\n{CrashLogDirectory}");
+                if (owner is { IsVisible: true })
+                    notice.ShowDialog(owner);
+                else
+                    notice.Show();
                 args.Handled = true;
             };
 

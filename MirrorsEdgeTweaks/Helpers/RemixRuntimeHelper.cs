@@ -41,7 +41,7 @@ namespace MirrorsEdgeTweaks.Helpers
             if (!File.Exists(dll))
                 return D3D9Runtime.Stock;
 
-            string? productName = FileVersionInfo.GetVersionInfo(dll).ProductName;
+            string? productName = PeVersionInfo.GetVersionInfo(dll).ProductName;
             if (DxvkHelper.IsDxvkProduct(productName))
                 return DxvkHelper.HasFloatDepthOption(File.ReadAllBytes(dll)) ? D3D9Runtime.Dxvk : D3D9Runtime.DxvkOutdated;
             if (!IsBridgeProduct(productName))

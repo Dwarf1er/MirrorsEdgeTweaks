@@ -1,0 +1,268 @@
+<Application x:Class="MirrorsEdgeTweaks.App"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="clr-namespace:Material.Styles.Themes;assembly=Material.Styles"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:dialogHost="using:DialogHostAvalonia"
+             xmlns:helpers="using:MirrorsEdgeTweaks.Helpers"
+             xmlns:controls="using:MirrorsEdgeTweaks.Controls"
+             RequestedThemeVariant="Light">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <helpers:IndexEnabledConverter x:Key="IndexEnabled" />
+            <helpers:InverseBooleanConverter x:Key="InverseBool" />
+            <helpers:DisabledIndexConverter x:Key="DisabledIndex" />
+
+            <SolidColorBrush x:Key="PrimaryHueMidBrush" Color="#f44336" />
+            <SolidColorBrush x:Key="PrimaryHueMidForegroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="PrimaryHueDarkBrush" Color="#d32f2f" />
+            <SolidColorBrush x:Key="PrimaryHueDarkForegroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="PrimaryHueLightBrush" Color="#e57373" />
+            <SolidColorBrush x:Key="PrimaryHueLightForegroundBrush" Color="#FFFFFF" />
+
+            <Thickness x:Key="SectionExpanderBannerPadding">10,5,8,5</Thickness>
+            <Thickness x:Key="SectionExpanderBannerBottomMargin">0,0,0,10</Thickness>
+            <!-- Video Settings adds this to the banner's bottom margin, because its FOV box has a top margin of -10. -->
+            <Thickness x:Key="SectionExpanderVideoContentTopMargin">0,30,0,0</Thickness>
+
+            <!-- Shows a bold label in a fixed 190px column, then the content and an optional info button. -->
+            <ControlTheme x:Key="{x:Type controls:SettingRow}" TargetType="controls:SettingRow">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <Grid ColumnDefinitions="190,*,Auto">
+                            <TextBlock Grid.Column="0"
+                                       Text="{TemplateBinding Label}"
+                                       VerticalAlignment="Center"
+                                       FontWeight="Bold"
+                                       Margin="0,0,20,0" />
+                            <ContentPresenter Grid.Column="1"
+                                              VerticalAlignment="Center"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+                            <Button Grid.Column="2"
+                                    Theme="{StaticResource MaterialIconButton}"
+                                    Margin="5,0,0,0"
+                                    IsVisible="{TemplateBinding HasInfo}"
+                                    Command="{TemplateBinding InfoCommand}"
+                                    CommandParameter="{TemplateBinding InfoParameter}">
+                                <mi:MaterialIcon Kind="Information" />
+                            </Button>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!-- The chevron in both section header styles turns when the section expands or collapses. -->
+            <ControlTheme x:Key="SectionChevron" TargetType="mi:MaterialIcon">
+                <Setter Property="Kind" Value="ChevronDown" />
+                <Setter Property="Width" Value="24" />
+                <Setter Property="Height" Value="24" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
+                <Setter Property="RenderTransform" Value="rotate(0deg)" />
+                <Setter Property="Transitions">
+                    <Transitions>
+                        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.25" Easing="CubicEaseInOut" />
+                    </Transitions>
+                </Setter>
+            </ControlTheme>
+
+            <!-- The section header is a plain clickable area that shows its content as is. -->
+            <ControlTheme x:Key="SectionHeaderToggle" TargetType="ToggleButton">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <ContentPresenter Background="Transparent"
+                                          Content="{TemplateBinding Content}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                    </ControlTemplate>
+                </Setter>
+            </ControlTheme>
+
+            <!-- A section has a red banner header. -->
+            <ControlTheme x:Key="SectionExpanderTheme" TargetType="Expander">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <DockPanel Background="{TemplateBinding Background}">
+                            <ToggleButton x:Name="PART_ToggleButton"
+                                          Theme="{StaticResource SectionHeaderToggle}"
+                                          DockPanel.Dock="Top"
+                                          IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}">
+                                <Border Background="{StaticResource PrimaryHueLightBrush}"
+                                        CornerRadius="4"
+                                        Padding="{StaticResource SectionExpanderBannerPadding}"
+                                        Margin="{StaticResource SectionExpanderBannerBottomMargin}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <ContentPresenter Grid.Column="0"
+                                                          VerticalAlignment="Center"
+                                                          Content="{TemplateBinding Header}"
+                                                          ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                                        <mi:MaterialIcon Grid.Column="1"
+                                                         x:Name="Chevron"
+                                                         Theme="{StaticResource SectionChevron}"
+                                                         Foreground="White" />
+                                    </Grid>
+                                </Border>
+                            </ToggleButton>
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              IsVisible="{TemplateBinding IsExpanded}"
+                                              Margin="{TemplateBinding Padding}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </DockPanel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:expanded /template/ mi|MaterialIcon#Chevron">
+                    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+                </Style>
+            </ControlTheme>
+
+            <!-- A sub-section has a plain text header with no banner. -->
+            <ControlTheme x:Key="SubSectionExpanderTheme" TargetType="Expander">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Template">
+                    <ControlTemplate>
+                        <DockPanel Background="{TemplateBinding Background}">
+                            <ToggleButton x:Name="PART_ToggleButton"
+                                          Theme="{StaticResource SectionHeaderToggle}"
+                                          DockPanel.Dock="Top"
+                                          IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}">
+                                <Grid Background="Transparent" ColumnDefinitions="*,Auto">
+                                    <ContentPresenter Grid.Column="0"
+                                                      VerticalAlignment="Center"
+                                                      Content="{TemplateBinding Header}"
+                                                      ContentTemplate="{TemplateBinding HeaderTemplate}" />
+                                    <mi:MaterialIcon Grid.Column="1"
+                                                     x:Name="Chevron"
+                                                     Theme="{StaticResource SectionChevron}"
+                                                     Foreground="{DynamicResource MaterialBodyBrush}" />
+                                </Grid>
+                            </ToggleButton>
+                            <ContentPresenter x:Name="PART_ContentPresenter"
+                                              IsVisible="{TemplateBinding IsExpanded}"
+                                              Margin="{TemplateBinding Padding}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </DockPanel>
+                    </ControlTemplate>
+                </Setter>
+                <Style Selector="^:expanded /template/ mi|MaterialIcon#Chevron">
+                    <Setter Property="RenderTransform" Value="rotate(180deg)" />
+                </Style>
+            </ControlTheme>
+
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <themes:CustomMaterialTheme>
+            <themes:CustomMaterialTheme.Palettes>
+                <themes:CustomMaterialThemeResources x:Key="Light" PrimaryColor="#cd2129" SecondaryColor="Red" />
+            </themes:CustomMaterialTheme.Palettes>
+        </themes:CustomMaterialTheme>
+        <mi:MaterialIconStyles />
+        <dialogHost:DialogHostStyles />
+
+        <!-- Content behind the lock overlay while the game runs. -->
+        <Style Selector="Grid.blurred">
+            <Setter Property="Effect">
+                <BlurEffect Radius="12" />
+            </Setter>
+        </Style>
+
+        <!-- Main tabs: dark red, with the selected tab a lighter red. -->
+        <Style Selector="TabControl#MainTabControl > TabItem">
+            <Setter Property="Background" Value="{StaticResource PrimaryHueDarkBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource PrimaryHueDarkForegroundBrush}" />
+        </Style>
+        <Style Selector="TabControl#MainTabControl > TabItem:selected">
+            <Setter Property="Background" Value="{StaticResource PrimaryHueMidBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource PrimaryHueMidForegroundBrush}" />
+        </Style>
+
+        <Style Selector="TextBlock.dependentNote">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontStyle" Value="Italic" />
+            <Setter Property="Foreground" Value="Gray" />
+            <Setter Property="Margin" Value="190,5,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style Selector="TextBlock.sectionHeader">
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="TextBlock.subsectionHeader">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{DynamicResource MaterialBodyBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style Selector="Expander.section">
+            <Setter Property="Theme" Value="{StaticResource SectionExpanderTheme}" />
+            <Setter Property="IsExpanded" Value="True" />
+        </Style>
+
+        <Style Selector="Expander.subsection">
+            <Setter Property="Theme" Value="{StaticResource SubSectionExpanderTheme}" />
+            <Setter Property="IsExpanded" Value="False" />
+            <Setter Property="Margin" Value="0,25,0,0" />
+        </Style>
+
+        <!-- A small borderless button for inline info icons. -->
+        <Style Selector="Button.compactInfo">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="Transparent"
+                            Padding="{TemplateBinding Padding}"
+                            MinWidth="{TemplateBinding MinWidth}"
+                            MinHeight="{TemplateBinding MinHeight}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Setter Property="Padding" Value="4" />
+            <Setter Property="Margin" Value="2,0,0,0" />
+            <Setter Property="MinWidth" Value="24" />
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+
+        <!-- An invisible button laid over another control to make the whole control clickable. -->
+        <Style Selector="Button.hitOverlay">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="Transparent" />
+                </ControlTemplate>
+            </Setter>
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+    </Application.Styles>
+</Application>

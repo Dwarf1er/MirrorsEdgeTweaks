@@ -25,6 +25,10 @@ namespace MirrorsEdgeTweaks.Services
     {
         public string? GetSteamInstallPath()
         {
+            // Steam's registry keys only exist on Windows.
+            if (!OperatingSystem.IsWindows())
+                return null;
+
             try
             {
                 using var hkcuKey = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
@@ -47,12 +51,48 @@ namespace MirrorsEdgeTweaks.Services
 
         public string? GetSteamExecutablePath()
         {
+            // Outside Windows, the steam command passes -applaunch to the running Steam client, as steam.exe does.
+            if (!OperatingSystem.IsWindows())
+            {
+                return FindSteamCommand(
+                    Environment.GetEnvironmentVariable("PATH"),
+                    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+            }
+
             string? installPath = GetSteamInstallPath();
             if (string.IsNullOrWhiteSpace(installPath))
                 return null;
 
             string steamExe = Path.Combine(installPath, "steam.exe");
             return File.Exists(steamExe) ? steamExe : null;
+        }
+
+        private const string FlatpakSteamId = "com.valvesoftware.Steam";
+
+        // Looks for the steam command on PATH, then for the launcher that a Flatpak install of Steam exports.
+        internal static string? FindSteamCommand(string? pathVariable, string homeDirectory)
+        {
+            IEnumerable<string> candidates = (pathVariable ?? string.Empty)
+                .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Select(directory => Path.Combine(directory, "steam"))
+                .Append(Path.Combine("/var/lib/flatpak/exports/bin", FlatpakSteamId))
+                .Append(Path.Combine(homeDirectory, ".local", "share", "flatpak", "exports", "bin", FlatpakSteamId));
+
+            return candidates.FirstOrDefault(IsExecutableFile);
+        }
+
+        private static bool IsExecutableFile(string path)
+        {
+            try
+            {
+                return File.Exists(path)
+                    && (OperatingSystem.IsWindows()
+                        || (File.GetUnixFileMode(path) & (UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute)) != 0);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return false;
+            }
         }
 
         public bool IsSteamGameDirectory(string gameDirectory)

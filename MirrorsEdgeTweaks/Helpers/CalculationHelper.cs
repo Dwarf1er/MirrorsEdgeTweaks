@@ -52,7 +52,7 @@ namespace MirrorsEdgeTweaks.Helpers
 
             try
             {
-                var versionInfo = System.Diagnostics.FileVersionInfo.GetVersionInfo(exePath);
+                var versionInfo = PeVersionInfo.GetVersionInfo(exePath);
                 string? version = versionInfo.FileVersion;
                 if (!string.IsNullOrEmpty(version))
                 {

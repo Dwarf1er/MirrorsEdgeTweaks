@@ -242,6 +242,9 @@ namespace MirrorsEdgeTweaks.Helpers
         // Applies the loader's own rule, which needs dll_path to be a plain string naming an existing 2.8.4.10 or later core.
         private static bool HasSystemSoftwareCore()
         {
+            if (!OperatingSystem.IsWindows())
+                return false;
+
             using RegistryKey baseKey = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry32);
             foreach (string guid in SystemCoreGuids)
             {
@@ -251,7 +254,7 @@ namespace MirrorsEdgeTweaks.Helpers
                     || !File.Exists(path))
                     continue;
 
-                FileVersionInfo version = FileVersionInfo.GetVersionInfo(path);
+                PeVersionInfo version = PeVersionInfo.GetVersionInfo(path);
                 if (IsAcceptedSystemCoreVersion(version.FileMajorPart, version.FileMinorPart, version.FileBuildPart, version.FilePrivatePart))
                     return true;
             }
@@ -262,7 +265,7 @@ namespace MirrorsEdgeTweaks.Helpers
         {
             string loader = Path.Combine(binariesDirectory, LoaderFileName);
             return File.Exists(loader)
-                && IsOtherModLoaderProduct(FileVersionInfo.GetVersionInfo(loader).ProductName)
+                && IsOtherModLoaderProduct(PeVersionInfo.GetVersionInfo(loader).ProductName)
                 && !HasUpgradeMarker(loader);
         }
 
@@ -360,7 +363,7 @@ namespace MirrorsEdgeTweaks.Helpers
 
         // The upgrade's loader and extension carry its product name, and both contain its marker.
         private static bool IsUpgradeFile(string path) =>
-            File.Exists(path) && (IsUpgradeProduct(FileVersionInfo.GetVersionInfo(path).ProductName) || HasUpgradeMarker(path));
+            File.Exists(path) && (IsUpgradeProduct(PeVersionInfo.GetVersionInfo(path).ProductName) || HasUpgradeMarker(path));
 
         private static bool HasUpgradeMarker(string path) =>
             File.Exists(path) && File.ReadAllBytes(path).AsSpan().IndexOf(UpgradeMarker) >= 0;
@@ -378,7 +381,7 @@ namespace MirrorsEdgeTweaks.Helpers
             if (!File.Exists(path))
                 return false;
 
-            FileVersionInfo version = FileVersionInfo.GetVersionInfo(path);
+            PeVersionInfo version = PeVersionInfo.GetVersionInfo(path);
             return IsStockCoreVersion(version.FileMajorPart, version.FileMinorPart, version.FileBuildPart);
         }
 
