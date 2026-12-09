@@ -8,6 +8,7 @@
         xmlns:controls="using:MirrorsEdgeTweaks.Controls"
         xmlns:mi="using:Material.Icons.Avalonia"
         xmlns:dialogHost="using:DialogHostAvalonia"
+        xmlns:behaviors="using:MirrorsEdgeTweaks.Behaviors"
         mc:Ignorable="d"
         x:DataType="vm:MainViewModel"
         Background="{DynamicResource MaterialPaperBrush}"
@@ -39,7 +40,7 @@
                 <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                         Margin="5,0,0,0"
                         Command="{Binding ShowInfoCommand}">
-                    <mi:MaterialIcon Kind="Information" />
+                    <mi:MaterialIcon Kind="Information" Classes="info" />
                 </Button>
             </Grid>
         </DataTemplate>
@@ -57,7 +58,8 @@
     <!-- Restoring focus when a dialog closes would scroll the tab back to the last focused control. -->
     <!-- Dialogs draw inside the window here, unlike WPF's popups, so busy work disables the content and not the window,
          which keeps dialogs shown during that work clickable. -->
-    <dialogHost:DialogHost Identifier="RootDialog">
+    <!-- MaterialDesign dims the window behind a dialog with 56% black. -->
+    <dialogHost:DialogHost Identifier="RootDialog" OverlayBackground="#8F000000">
     <Grid Margin="10" IsEnabled="{Binding GameStatus.IsUiEnabled}">
         <Grid x:Name="ContentRoot" Classes.blurred="{Binding GameStatus.IsGameRunning}">
         <Grid.RowDefinitions>
@@ -189,6 +191,8 @@
                     <Grid>
                     <ScrollViewer x:Name="GameTweaksScrollViewer"
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  behaviors:SmoothScroll.IsEnabled="True"
+                                  behaviors:SmoothScroll.FadeEdges="True"
                                   Focusable="False">
                         <StackPanel TextElement.Foreground="Black" Margin="0,0,15,0" 
                                     IsEnabled="{Binding GameStatus.IsGameTweaksEnabled}"
@@ -221,7 +225,7 @@
                                 <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                         Margin="5,0,0,0"
                                         Command="{Binding Mods.ShowTdGameVersionInfoCommand}">
-                                    <mi:MaterialIcon Kind="Information" />
+                                    <mi:MaterialIcon Kind="Information" Classes="info" />
                                 </Button>
                             </Grid>
 
@@ -251,7 +255,7 @@
                                 <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                         Margin="5,0,0,0"
                                         Command="{Binding Mods.ShowConsoleInfoCommand}">
-                                    <mi:MaterialIcon Kind="Information" />
+                                    <mi:MaterialIcon Kind="Information" Classes="info" />
                                 </Button>
                             </Grid>
 
@@ -288,7 +292,7 @@
                                         <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                                 Margin="5,0,0,0"
                                                 Command="{Binding Mods.ShowTweaksScriptsInfoCommand}">
-                                            <mi:MaterialIcon Kind="Information" />
+                                            <mi:MaterialIcon Kind="Information" Classes="info" />
                                         </Button>
                                     </Grid>
 
@@ -322,7 +326,7 @@
                                             <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                                     Margin="5,0,0,0"
                                                     Command="{Binding Mods.ShowTweaksScriptsUIInfoCommand}">
-                                                <mi:MaterialIcon Kind="Information" />
+                                                <mi:MaterialIcon Kind="Information" Classes="info" />
                                             </Button>
                                         </Grid>
                                         <TextBlock Text="Install 'Tweaks Scripts' first to enable Tweaks Scripts UI installation."
@@ -375,7 +379,7 @@
                                 <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                         Margin="5,0,0,0"
                                         Command="{Binding Patches.ShowUnlockedConfigsInfoCommand}">
-                                    <mi:MaterialIcon Kind="Information" />
+                                    <mi:MaterialIcon Kind="Information" Classes="info" />
                                 </Button>
                             </Grid>
 
@@ -412,7 +416,7 @@
                                     <Button Grid.Row="0" Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                             Margin="5,0,0,0"
                                             Command="{Binding LaunchArguments.ShowLaunchArgumentsInfoCommand}">
-                                        <mi:MaterialIcon Kind="Information" />
+                                        <mi:MaterialIcon Kind="Information" Classes="info" />
                                     </Button>
                                 </Grid>
                                 <Grid Margin="0,8,0,0">
@@ -472,7 +476,7 @@
                                         <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                                 Margin="5,0,0,0"
                                                 Command="{Binding Patches.ShowLoggingInfoCommand}">
-                                            <mi:MaterialIcon Kind="Information" />
+                                            <mi:MaterialIcon Kind="Information" Classes="info" />
                                         </Button>
                                     </Grid>
 
@@ -503,7 +507,7 @@
                                         <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                                 Margin="5,0,0,0"
                                                 Command="{Binding Patches.ShowMultiInstanceInfoCommand}">
-                                            <mi:MaterialIcon Kind="Information" />
+                                            <mi:MaterialIcon Kind="Information" Classes="info" />
                                         </Button>
                                     </Grid>
 
@@ -534,7 +538,7 @@
                                         <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                                 Margin="5,0,0,0"
                                                 Command="{Binding Patches.ShowAmbiguousBypassInfoCommand}">
-                                            <mi:MaterialIcon Kind="Information" />
+                                            <mi:MaterialIcon Kind="Information" Classes="info" />
                                         </Button>
                                     </Grid>
 
@@ -583,7 +587,7 @@
                                 <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                         Margin="5,0,0,0"
                                         Command="{Binding Language.ShowGameLanguageInfoCommand}">
-                                    <mi:MaterialIcon Kind="Information" />
+                                    <mi:MaterialIcon Kind="Information" Classes="info" />
                                 </Button>
                             </Grid>
                             
@@ -605,7 +609,7 @@
                                 <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                         Margin="5,0,0,0"
                                         Command="{Binding Audio.ShowAudioBackendInfoCommand}">
-                                    <mi:MaterialIcon Kind="Information" />
+                                    <mi:MaterialIcon Kind="Information" Classes="info" />
                                 </Button>
                             </Grid>
 
@@ -614,6 +618,31 @@
                             </Expander>
                         </StackPanel>
                     </ScrollViewer>
+                    <Grid IsHitTestVisible="False" Margin="0,0,15,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="5*"/>
+                            <RowDefinition Height="90*"/>
+                            <RowDefinition Height="5*"/>
+                        </Grid.RowDefinitions>
+                        <Rectangle Grid.Row="0"
+                                   Classes="fadeOverlay" Classes.visible="{Binding #GameTweaksScrollViewer.(behaviors:SmoothScroll.ShowTopFade)}">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                    <GradientStop Color="White" Offset="0"/>
+                                    <GradientStop Color="Transparent" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Rectangle Grid.Row="2"
+                                   Classes="fadeOverlay" Classes.visible="{Binding #GameTweaksScrollViewer.(behaviors:SmoothScroll.ShowBottomFade)}">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                    <GradientStop Color="Transparent" Offset="0"/>
+                                    <GradientStop Color="White" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                    </Grid>
                     </Grid>
                 </Border>
             </TabItem>
@@ -629,6 +658,8 @@
                     <Grid>
                     <ScrollViewer x:Name="GraphicsTweaksScrollViewer"
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  behaviors:SmoothScroll.IsEnabled="True"
+                                  behaviors:SmoothScroll.FadeEdges="True"
                                   Focusable="False">
                         <StackPanel TextElement.Foreground="Black" Margin="0,0,15,0" 
                                     Focusable="False" KeyboardNavigation.TabNavigation="None">
@@ -682,9 +713,9 @@
                                                 Height="38"/>
                                             <Button Theme="{StaticResource MaterialIconButton}"
                                                     Margin="5,0,0,0"
-                                                    VerticalAlignment="Center"
+                                                    Padding="4" VerticalAlignment="Center"
                                                     Command="{Binding Graphics.ShowInfoCommand}" CommandParameter="Fov">
-                                                <mi:MaterialIcon Kind="Information" />
+                                                <mi:MaterialIcon Kind="Information" Classes="info" />
                                             </Button>
                                         </StackPanel>
                                     </Grid>
@@ -748,7 +779,7 @@
                                         Margin="5,0,0,0"
                                         VerticalAlignment="Center"
                                         Command="{Binding Graphics.ShowInfoCommand}" CommandParameter="HighResFix">
-                                    <mi:MaterialIcon Kind="Information" />
+                                    <mi:MaterialIcon Kind="Information" Classes="info" />
                                 </Button>
                             </Grid>
 
@@ -772,7 +803,7 @@
                                 <Button Grid.Column="3" Theme="{StaticResource MaterialIconButton}"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowInfoCommand}" CommandParameter="RenderResolution">
-                                    <mi:MaterialIcon Kind="Information" />
+                                    <mi:MaterialIcon Kind="Information" Classes="info" />
                                 </Button>
                             </Grid>
 
@@ -813,7 +844,7 @@
                                             Margin="5,0,0,0"
                                             VerticalAlignment="Center"
                                             Command="{Binding Graphics.ShowInfoCommand}" CommandParameter="FpsLimit">
-                                        <mi:MaterialIcon Kind="Information" />
+                                        <mi:MaterialIcon Kind="Information" Classes="info" />
                                     </Button>
                                 </Grid>
                                 <StackPanel Orientation="Horizontal" Margin="190,0,0,10">
@@ -906,7 +937,7 @@
                                 <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowInfoCommand}" CommandParameter="TextureDetail">
-                                    <mi:MaterialIcon Kind="Information" />
+                                    <mi:MaterialIcon Kind="Information" Classes="info" />
                                 </Button>
                             </Grid>
 
@@ -931,7 +962,7 @@
                                 <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                         Margin="5,0,0,0"
                                         Command="{Binding Graphics.ShowInfoCommand}" CommandParameter="GraphicsQuality">
-                                    <mi:MaterialIcon Kind="Information" />
+                                    <mi:MaterialIcon Kind="Information" Classes="info" />
                                 </Button>
                             </Grid>
 
@@ -1108,7 +1139,7 @@
                                         Margin="0,0,5,0"/>
                                 <Button Grid.Column="3" Theme="{StaticResource MaterialIconButton}"
                                         Command="{Binding Graphics.ShowInfoCommand}" CommandParameter="MinLod">
-                                    <mi:MaterialIcon Kind="Information" />
+                                    <mi:MaterialIcon Kind="Information" Classes="info" />
                                 </Button>
                             </Grid>
                             
@@ -1132,7 +1163,7 @@
                                         Margin="0,0,5,0"/>
                                 <Button Grid.Column="3" Theme="{StaticResource MaterialIconButton}"
                                         Command="{Binding Graphics.ShowInfoCommand}" CommandParameter="MaxLod">
-                                    <mi:MaterialIcon Kind="Information" />
+                                    <mi:MaterialIcon Kind="Information" Classes="info" />
                                 </Button>
                             </Grid>
                             
@@ -1156,7 +1187,7 @@
                                         Margin="0,0,5,0"/>
                                 <Button Grid.Column="3" Theme="{StaticResource MaterialIconButton}"
                                         Command="{Binding Graphics.ShowInfoCommand}" CommandParameter="LodBias">
-                                    <mi:MaterialIcon Kind="Information" />
+                                    <mi:MaterialIcon Kind="Information" Classes="info" />
                                 </Button>
                             </Grid>
 
@@ -1196,6 +1227,31 @@
                             </Expander>
                         </StackPanel>
                     </ScrollViewer>
+                    <Grid IsHitTestVisible="False" Margin="0,0,15,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="5*"/>
+                            <RowDefinition Height="90*"/>
+                            <RowDefinition Height="5*"/>
+                        </Grid.RowDefinitions>
+                        <Rectangle Grid.Row="0"
+                                   Classes="fadeOverlay" Classes.visible="{Binding #GraphicsTweaksScrollViewer.(behaviors:SmoothScroll.ShowTopFade)}">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                    <GradientStop Color="White" Offset="0"/>
+                                    <GradientStop Color="Transparent" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Rectangle Grid.Row="2"
+                                   Classes="fadeOverlay" Classes.visible="{Binding #GraphicsTweaksScrollViewer.(behaviors:SmoothScroll.ShowBottomFade)}">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                    <GradientStop Color="Transparent" Offset="0"/>
+                                    <GradientStop Color="White" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                    </Grid>
                     </Grid>
                 </Border>
             </TabItem>
@@ -1211,6 +1267,8 @@
                     <Grid>
                     <ScrollViewer x:Name="OtherTweaksScrollViewer"
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                  behaviors:SmoothScroll.IsEnabled="True"
+                                  behaviors:SmoothScroll.FadeEdges="True"
                                   Focusable="False">
                         <StackPanel TextElement.Foreground="Black" Margin="0,0,15,0" Focusable="False" KeyboardNavigation.TabNavigation="None">
                             <Expander Classes="section">
@@ -1266,7 +1324,7 @@
                                 <Button Grid.Column="2" Theme="{StaticResource MaterialIconButton}"
                                         Margin="5,0,0,0"
                                         Command="{Binding Input.ShowCm360InfoCommand}">
-                                    <mi:MaterialIcon Kind="Information" />
+                                    <mi:MaterialIcon Kind="Information" Classes="info" />
                                 </Button>
                             </Grid>
                             
@@ -1372,6 +1430,31 @@
                             </Expander>
                         </StackPanel>
                     </ScrollViewer>
+                    <Grid IsHitTestVisible="False" Margin="0,0,15,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="5*"/>
+                            <RowDefinition Height="90*"/>
+                            <RowDefinition Height="5*"/>
+                        </Grid.RowDefinitions>
+                        <Rectangle Grid.Row="0"
+                                   Classes="fadeOverlay" Classes.visible="{Binding #OtherTweaksScrollViewer.(behaviors:SmoothScroll.ShowTopFade)}">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                    <GradientStop Color="White" Offset="0"/>
+                                    <GradientStop Color="Transparent" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                        <Rectangle Grid.Row="2"
+                                   Classes="fadeOverlay" Classes.visible="{Binding #OtherTweaksScrollViewer.(behaviors:SmoothScroll.ShowBottomFade)}">
+                            <Rectangle.Fill>
+                                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                                    <GradientStop Color="Transparent" Offset="0"/>
+                                    <GradientStop Color="White" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Rectangle.Fill>
+                        </Rectangle>
+                    </Grid>
                     </Grid>
                 </Border>
             </TabItem>

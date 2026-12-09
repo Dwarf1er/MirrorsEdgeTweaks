@@ -302,11 +302,11 @@ namespace MirrorsEdgeTweaks.ViewModels
             SetSilently(() =>
             {
                 Resolutions.Clear();
-                foreach (var resolution in ResolutionHelper.GetAvailableResolutions())
+                var current = GetCurrentResolutionFromConfig();
+                foreach (var resolution in ResolutionHelper.GetAvailableResolutions(current))
                     Resolutions.Add(resolution);
 
                 ResolutionHelper.Resolution? match = null;
-                var current = GetCurrentResolutionFromConfig();
                 if (current != null)
                     match = Resolutions.FirstOrDefault(r => r.Width == current.Width && r.Height == current.Height);
 
@@ -333,11 +333,11 @@ namespace MirrorsEdgeTweaks.ViewModels
             SetSilently(() =>
             {
                 Resolutions.Clear();
-                foreach (var resolution in ResolutionHelper.GetAvailableResolutions())
+                var current = GetCurrentResolutionFromConfig();
+                foreach (var resolution in ResolutionHelper.GetAvailableResolutions(current))
                     Resolutions.Add(resolution);
 
                 ResolutionHelper.Resolution? match = null;
-                var current = GetCurrentResolutionFromConfig();
                 if (current != null)
                     match = Resolutions.FirstOrDefault(r => r.Width == current.Width && r.Height == current.Height);
 

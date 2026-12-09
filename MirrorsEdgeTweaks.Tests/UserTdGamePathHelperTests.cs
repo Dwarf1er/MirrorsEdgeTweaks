@@ -254,7 +254,7 @@ namespace MirrorsEdgeTweaks.Tests
         }
 
         [Fact]
-        public void FindProtonTdGamePath_ReturnsTheTdGameFolderInsideTheSteamPrefix()
+        public void FindPrefixTdGamePath_ReturnsTheTdGameFolderInsideTheSteamPrefix()
         {
             using var temp = new TempDirectory();
             string steamApps = Path.Combine(temp.Path, "steamapps");
@@ -265,28 +265,28 @@ namespace MirrorsEdgeTweaks.Tests
             Assert.Equal(
                 Path.Combine(steamApps, "compatdata", "17410", "pfx", "drive_c", "users", "steamuser",
                     "Documents", "EA Games", "Mirror's Edge", "TdGame"),
-                UserTdGamePathHelper.FindProtonTdGamePath(gameDir + Path.DirectorySeparatorChar));
+                UserTdGamePathHelper.FindPrefixTdGamePath(gameDir + Path.DirectorySeparatorChar));
         }
 
         [Fact]
-        public void FindProtonTdGamePath_ReturnsNull_WhenThePrefixDoesNotExist()
+        public void FindPrefixTdGamePath_ReturnsNull_WhenThePrefixDoesNotExist()
         {
             using var temp = new TempDirectory();
             string gameDir = Path.Combine(temp.Path, "steamapps", "common", "mirrors edge");
             Directory.CreateDirectory(gameDir);
 
-            Assert.Null(UserTdGamePathHelper.FindProtonTdGamePath(gameDir));
+            Assert.Null(UserTdGamePathHelper.FindPrefixTdGamePath(gameDir));
         }
 
         [Fact]
-        public void FindProtonTdGamePath_ReturnsNull_OutsideASteamLibrary()
+        public void FindPrefixTdGamePath_ReturnsNull_OutsideASteamLibrary()
         {
             using var temp = new TempDirectory();
             string gameDir = Path.Combine(temp.Path, "Games", "Mirror's Edge");
             Directory.CreateDirectory(gameDir);
             Directory.CreateDirectory(Path.Combine(temp.Path, "compatdata", "17410", "pfx"));
 
-            Assert.Null(UserTdGamePathHelper.FindProtonTdGamePath(gameDir));
+            Assert.Null(UserTdGamePathHelper.FindPrefixTdGamePath(gameDir));
         }
 
         [Fact]
@@ -300,7 +300,7 @@ namespace MirrorsEdgeTweaks.Tests
 
             string expected = OperatingSystem.IsWindows()
                 ? UserTdGamePathHelper.GetDefaultTdGamePath()
-                : UserTdGamePathHelper.FindProtonTdGamePath(gameDir)!;
+                : UserTdGamePathHelper.FindPrefixTdGamePath(gameDir)!;
 
             Assert.Equal(expected, UserTdGamePathHelper.GetDefaultTdGamePath(gameDir));
             Assert.Equal(expected, UserTdGamePathHelper.ResolveTdGamePath(userFolderPath: null, gameDirectoryPath: gameDir));

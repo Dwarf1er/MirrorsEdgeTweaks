@@ -187,7 +187,9 @@ namespace MirrorsEdgeTweaks.Helpers
         }
 
         // Returns true when an NVIDIA graphics driver is installed but no System Software core that the upgrade accepts is registered.
-        public static bool NeedsSystemSoftware() => HasNvidiaCudaDriver() && !HasSystemSoftwareCore();
+        // Outside Windows the game runs in Wine, whose own nvcuda.dll is no sign of an NVIDIA card,
+        // and the 32-bit CUDA that GPU PhysX needs is not available there, so the System Software would not help.
+        public static bool NeedsSystemSoftware() => OperatingSystem.IsWindows() && HasNvidiaCudaDriver() && !HasSystemSoftwareCore();
 
         internal static bool IsAcceptedSystemCoreVersion(int major, int minor, int build, int privatePart) =>
             major == 2 && minor == 8 && build == 4 && privatePart >= 10;

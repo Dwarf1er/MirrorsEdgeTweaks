@@ -70,30 +70,12 @@ namespace MirrorsEdgeTweaks.Services
         private const string FlatpakSteamId = "com.valvesoftware.Steam";
 
         // Looks for the steam command on PATH, then for the launcher that a Flatpak install of Steam exports.
-        internal static string? FindSteamCommand(string? pathVariable, string homeDirectory)
-        {
-            IEnumerable<string> candidates = (pathVariable ?? string.Empty)
-                .Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .Select(directory => Path.Combine(directory, "steam"))
-                .Append(Path.Combine("/var/lib/flatpak/exports/bin", FlatpakSteamId))
-                .Append(Path.Combine(homeDirectory, ".local", "share", "flatpak", "exports", "bin", FlatpakSteamId));
-
-            return candidates.FirstOrDefault(IsExecutableFile);
-        }
-
-        private static bool IsExecutableFile(string path)
-        {
-            try
-            {
-                return File.Exists(path)
-                    && (OperatingSystem.IsWindows()
-                        || (File.GetUnixFileMode(path) & (UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute)) != 0);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-                return false;
-            }
-        }
+        internal static string? FindSteamCommand(string? pathVariable, string homeDirectory) =>
+            ExecutableLocator.Find("steam", pathVariable,
+            [
+                Path.Combine("/var/lib/flatpak/exports/bin", FlatpakSteamId),
+                Path.Combine(homeDirectory, ".local", "share", "flatpak", "exports", "bin", FlatpakSteamId),
+            ]);
 
         public bool IsSteamGameDirectory(string gameDirectory)
         {

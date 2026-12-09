@@ -47,7 +47,7 @@
                                     IsVisible="{TemplateBinding HasInfo}"
                                     Command="{TemplateBinding InfoCommand}"
                                     CommandParameter="{TemplateBinding InfoParameter}">
-                                <mi:MaterialIcon Kind="Information" />
+                                <mi:MaterialIcon Kind="Information" Classes="info" />
                             </Button>
                         </Grid>
                     </ControlTemplate>
@@ -194,6 +194,25 @@
         <Style Selector="TabControl#MainTabControl > TabItem:selected">
             <Setter Property="Background" Value="{StaticResource PrimaryHueMidBrush}" />
             <Setter Property="Foreground" Value="{StaticResource PrimaryHueMidForegroundBrush}" />
+        </Style>
+
+        <!-- Fades the top or bottom edge of a scrolling tab while content is hidden past it. -->
+        <Style Selector="Rectangle.fadeOverlay">
+            <Setter Property="Opacity" Value="0" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Rectangle.fadeOverlay.visible">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+
+        <Style Selector="mi|MaterialIcon.info">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
         </Style>
 
         <Style Selector="TextBlock.dependentNote">

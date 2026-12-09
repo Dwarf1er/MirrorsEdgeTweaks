@@ -9,20 +9,13 @@ namespace MirrorsEdgeTweaks.Helpers
         private const string PublishedFolderName = "Published";
         private const string CookedPcFolderName = "CookedPC";
 
-        // Mirror's Edge's Steam app ID, which names its Proton prefix under steamapps/compatdata.
-        private const string SteamAppId = "17410";
-
-        // Proton runs every game as this Windows user.
-        private const string ProtonUserName = "steamuser";
-
         // On Windows, the game keeps its user folder in Documents.
-        // Elsewhere, a Steam copy runs through Proton, which gives it a Documents folder inside the game's prefix.
+        // Elsewhere it runs in a Wine prefix, such as Steam's Proton prefix, which has its own Documents folder.
         public static string GetDefaultTdGamePath(string? gameDirectoryPath = null)
         {
-            if (!OperatingSystem.IsWindows() && !string.IsNullOrWhiteSpace(gameDirectoryPath)
-                && FindProtonTdGamePath(gameDirectoryPath) is { } protonPath)
+            if (!OperatingSystem.IsWindows() && FindPrefixTdGamePath(gameDirectoryPath) is { } prefixPath)
             {
-                return protonPath;
+                return prefixPath;
             }
 
             return Path.Combine(
@@ -32,25 +25,8 @@ namespace MirrorsEdgeTweaks.Helpers
                 "TdGame");
         }
 
-        // Steam installs the game in <library>/steamapps/common/<folder> and keeps its prefix in <library>/steamapps/compatdata.
-        // Returns null when the game is not in a Steam library or the prefix does not exist yet.
-        internal static string? FindProtonTdGamePath(string gameDirectoryPath)
-        {
-            DirectoryInfo? common = new DirectoryInfo(Path.TrimEndingDirectorySeparator(gameDirectoryPath)).Parent;
-            DirectoryInfo? steamApps = common?.Parent;
-            if (common == null || steamApps == null
-                || !common.Name.Equals("common", StringComparison.OrdinalIgnoreCase)
-                || !steamApps.Name.Equals("steamapps", StringComparison.OrdinalIgnoreCase))
-            {
-                return null;
-            }
-
-            string prefix = Path.Combine(steamApps.FullName, "compatdata", SteamAppId, "pfx");
-            if (!Directory.Exists(prefix))
-                return null;
-
-            return Path.Combine(prefix, "drive_c", "users", ProtonUserName, "Documents", "EA Games", "Mirror's Edge", "TdGame");
-        }
+        // Returns null when no Wine prefix holds the game, or the prefix does not exist yet.
+        internal static string? FindPrefixTdGamePath(string? gameDirectoryPath) => WinePrefix.Find(gameDirectoryPath)?.TdGamePath;
 
         public static string ResolveTdGamePath(GameConfiguration config) =>
             ResolveTdGamePath(config.UserFolderPath, config.GameDirectoryPath, config.LaunchArguments);

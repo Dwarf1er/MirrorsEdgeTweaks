@@ -20,11 +20,17 @@ install -m 644 "$here/mirrors-edge-tweaks.png" "$appdir/mirrors-edge-tweaks.png"
 install -m 644 "$here/mirrors-edge-tweaks.png" "$appdir/usr/share/icons/hicolor/256x256/apps/mirrors-edge-tweaks.png"
 ln -s mirrors-edge-tweaks.png "$appdir/.DirIcon"
 
-appimagetool="${APPIMAGETOOL:-appimagetool}"
-if ! command -v "$appimagetool" >/dev/null 2>&1; then
+# A pinned appimagetool release, checked against the SHA-256 that GitHub lists for it.
+# APPIMAGETOOL can name an installed copy instead.
+appimagetool_version="1.9.1"
+appimagetool_sha256="ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
+
+appimagetool="${APPIMAGETOOL:-}"
+if [ -z "$appimagetool" ]; then
     appimagetool="$work/appimagetool"
     curl --fail --location --silent --show-error --output "$appimagetool" \
-        "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+        "https://github.com/AppImage/appimagetool/releases/download/$appimagetool_version/appimagetool-x86_64.AppImage"
+    echo "$appimagetool_sha256  $appimagetool" | sha256sum --check --quiet
     chmod +x "$appimagetool"
 fi
 

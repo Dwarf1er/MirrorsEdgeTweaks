@@ -90,14 +90,14 @@ jobs:
           packaging/linux/build-appimage.sh "$exe" "$PWD/dist/MirrorsEdgeTweaks-x86_64.AppImage"
           echo "SHA-256 of Mirror's Edge Tweaks (${{ matrix.rid }}): $(sha256sum "$exe" | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # ditto keeps the executable bit and the ad-hoc signature, which a plain zip can lose.
       - name: Package (macOS)
         if: runner.os == 'macOS'
         shell: bash
         run: |
           mkdir -p dist
           exe="publish/Mirror's Edge Tweaks"
-          ditto -c -k "$exe" "dist/MirrorsEdgeTweaks-${{ matrix.rid }}.zip"
+          version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' MirrorsEdgeTweaks/MirrorsEdgeTweaks.csproj | head -n 1)"
+          packaging/macos/build-app.sh "$exe" "$version" "$PWD/dist/MirrorsEdgeTweaks-${{ matrix.rid }}.zip"
           echo "SHA-256 of Mirror's Edge Tweaks (${{ matrix.rid }}): $(shasum -a 256 "$exe" | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload package
