@@ -30,19 +30,77 @@ authors and is subject to its own license terms.
 - Copyright: Copyright (c) .NET Foundation and Contributors
 - Usage: Dependency injection container.
 
-### Microsoft.Xaml.Behaviors.Wpf
-- Author: Microsoft
-- Source: https://github.com/microsoft/XamlBehaviorsWpf
+### Avalonia
+- Author: AvaloniaUI OÜ and Contributors
+- Source: https://github.com/AvaloniaUI/Avalonia
 - License: MIT
-- Copyright: Copyright (c) 2015 Microsoft
-- Usage: XAML behaviors for WPF.
+- Copyright: Copyright (c) AvaloniaUI OÜ
+- Usage: Cross-platform UI framework (the Avalonia, Avalonia.Desktop, Avalonia.Skia, Avalonia.HarfBuzz,
+  Avalonia.Win32, Avalonia.X11, Avalonia.FreeDesktop, Avalonia.FreeDesktop.AtSpi, Avalonia.Native
+  and Avalonia.Remote.Protocol packages).
 
-### MaterialDesignThemes (Material Design In XAML Toolkit)
-- Author: James Willock and Contributors
-- Source: https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit
+### Material.Avalonia
+- Author: CreateLab, SKProCH, appleneko2001 and Contributors
+- Source: https://github.com/AvaloniaCommunity/Material.Avalonia
 - License: MIT
-- Copyright: Copyright (c) James Willock, Mulholland Software and Contributors
-- Usage: UI theming and controls.
+- Copyright: Copyright (c) CreateLab, SKProCH, appleneko2001 and Contributors
+- Usage: Material Design theme and controls.
+
+### Material.Icons and Material.Icons.Avalonia
+- Author: SKProCH
+- Source: https://github.com/SKProCH/Material.Icons, https://github.com/AvaloniaUtils/Material.Icons.Avalonia
+- License: MIT
+- Copyright: Copyright (c) 2021 SKProCH
+- Usage: Material Design icons. The icon shapes come from the Material Design Icons set by
+  Pictogrammers (https://pictogrammers.com/library/mdi/), which are distributed under the
+  Apache-2.0 license (see the Pictogrammers Free License, https://github.com/Templarian/MaterialDesign/blob/master/LICENSE).
+
+### DialogHost.Avalonia
+- Author: SKProCH
+- Source: https://github.com/AvaloniaUtils/DialogHost.Avalonia
+- License: MIT
+- Copyright: Copyright (c) 2021 SKProCH
+- Usage: In-window dialogs.
+
+### SkiaSharp and HarfBuzzSharp
+- Author: Microsoft Corporation
+- Source: https://github.com/mono/SkiaSharp
+- License: MIT
+- Copyright: Copyright (c) Microsoft Corporation
+- Usage: Graphics and text shaping for Avalonia. Their native libraries, bundled in the executable,
+  include Skia (BSD-3-Clause, Google), HarfBuzz ("Old MIT") and the other components listed with their
+  full license texts in [THIRD-PARTY-NOTICES-SkiaSharp.txt](THIRD-PARTY-NOTICES-SkiaSharp.txt),
+  which is SkiaSharp's own notice file, included unchanged.
+
+### MicroCom.Runtime
+- Author: Nikita Tsukanov
+- Source: https://github.com/MicroCom/MicroCom
+- License: MIT
+- Copyright: Copyright (c) 2021 Nikita Tsukanov
+- Usage: COM interop used by Avalonia's Windows and macOS backends.
+
+### Tmds.DBus.Protocol
+- Author: Tom Deseyn and Contributors
+- Source: https://github.com/tmds/Tmds.DBus
+- License: MIT
+- Copyright: Copyright 2006 Alp Toker, Copyright 2010 Other Contributors
+- Usage: D-Bus communication used by Avalonia on Linux, such as for the folder picker.
+
+### System.IO.Hashing
+- Author: Microsoft / .NET Foundation
+- Source: https://github.com/dotnet/runtime
+- License: MIT
+- Copyright: Copyright (c) .NET Foundation and Contributors
+- Usage: Hashing used by UELib.
+
+### .NET Runtime (Linux and macOS builds)
+- Author: Microsoft / .NET Foundation
+- Source: https://github.com/dotnet/runtime
+- License: MIT
+- Copyright: Copyright (c) .NET Foundation and Contributors
+- Usage: The Linux and macOS builds include the .NET runtime, so it need not be installed.
+  Its own third-party components are listed in https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT.
+  The Windows build uses the installed .NET runtime instead.
 
 ---
 
