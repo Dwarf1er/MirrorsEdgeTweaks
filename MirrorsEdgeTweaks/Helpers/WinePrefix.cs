@@ -165,16 +165,20 @@ namespace MirrorsEdgeTweaks.Helpers
 
             string[] parts = windowsPath[3..].Split(['\\', '/'], StringSplitOptions.RemoveEmptyEntries);
 
-            // Wine matches names regardless of case, so each part is matched against what exists on disk.
+            // Wine matches names regardless of case, so each part takes the name as it is stored on disk.
+            // Listing the folder also covers file systems that ignore case, such as macOS's, where the registry's
+            // spelling would be found too but would not be the stored name.
             string current = DriveC;
             foreach (string part in parts)
             {
-                string exact = System.IO.Path.Combine(current, part);
-                current = File.Exists(exact) || Directory.Exists(exact) || !Directory.Exists(current)
-                    ? exact
-                    : Directory.EnumerateFileSystemEntries(current)
-                        .FirstOrDefault(entry => System.IO.Path.GetFileName(entry).Equals(part, StringComparison.OrdinalIgnoreCase))
-                      ?? exact;
+                string? stored = null;
+                if (Directory.Exists(current))
+                {
+                    List<string> names = Directory.EnumerateFileSystemEntries(current).Select(System.IO.Path.GetFileName).OfType<string>().ToList();
+                    stored = names.FirstOrDefault(name => name.Equals(part, StringComparison.Ordinal))
+                        ?? names.FirstOrDefault(name => name.Equals(part, StringComparison.OrdinalIgnoreCase));
+                }
+                current = System.IO.Path.Combine(current, stored ?? part);
             }
             return current;
         }
