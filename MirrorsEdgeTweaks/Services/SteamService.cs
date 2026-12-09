@@ -17,6 +17,9 @@ namespace MirrorsEdgeTweaks.Services
     {
         string? GetSteamInstallPath();
         string? GetSteamExecutablePath();
+
+        // Returns the folder of a Steam copy of Mirror's Edge, or null when Steam has none installed.
+        string? FindGameDirectory();
         bool IsSteamGameDirectory(string gameDirectory);
         SteamInstallScriptFixResult ApplyLanguageFix(string gameDirectory);
     }
@@ -76,6 +79,11 @@ namespace MirrorsEdgeTweaks.Services
                 Path.Combine("/var/lib/flatpak/exports/bin", FlatpakSteamId),
                 Path.Combine(homeDirectory, ".local", "share", "flatpak", "exports", "bin", FlatpakSteamId),
             ]);
+
+        public string? FindGameDirectory() =>
+            SteamLibraryLocator.FindGameDirectory(SteamLibraryLocator.GetSteamRoots(
+                OperatingSystem.IsWindows() ? GetSteamInstallPath() : null,
+                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)));
 
         public bool IsSteamGameDirectory(string gameDirectory)
         {

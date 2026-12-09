@@ -78,7 +78,7 @@ For further information and guides, refer to the [wiki](https://github.com/softs
    chmod +x MirrorsEdgeTweaks-x86_64.AppImage
    ./MirrorsEdgeTweaks-x86_64.AppImage
    ```
-3. Click **"Select Game Directory"** and choose your Mirror's Edge folder. For Steam this is usually
+3. A Steam copy is found on the first launch. Otherwise, click **"Select Game Directory"** and choose your Mirror's Edge folder. For Steam this is usually
    `~/.local/share/Steam/steamapps/common/mirrors edge`, or `steamapps/common/mirrors edge` inside another Steam library, such as one on an SD card.
 4. Run the game at least once before using Tweaks, so Proton creates the game's prefix and config files.
 
@@ -102,6 +102,7 @@ Mirror's Edge has no native Linux version, so it runs in a Wine prefix, usually 
 
 **What Tweaks finds on its own**
 
+- **The game folder (Steam):** on the first launch, Tweaks looks for Mirror's Edge in every Steam library, including Flatpak and Snap installs of Steam and libraries on other drives or SD cards.
 - **Steam (Proton):** the game's user folder (`TdEngine.ini` and the other configs) in the prefix at
   `steamapps/compatdata/17410/pfx/drive_c/users/steamuser/Documents/EA Games/Mirror's Edge/TdGame`.
 - **Lutris, Heroic, Bottles, plain Wine, CrossOver and Whisky:** when the game is installed inside the prefix's `drive_c`, Tweaks finds the prefix and its user folder from the game folder.

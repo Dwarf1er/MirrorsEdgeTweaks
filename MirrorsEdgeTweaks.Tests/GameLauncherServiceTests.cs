@@ -439,6 +439,7 @@ namespace MirrorsEdgeTweaks.Tests
 
             public string? GetSteamInstallPath() => _steamExe == null ? null : Path.GetDirectoryName(_steamExe);
             public string? GetSteamExecutablePath() => _steamExe;
+            public string? FindGameDirectory() => null;
             public bool IsSteamGameDirectory(string gameDirectory) => false;
             public SteamInstallScriptFixResult ApplyLanguageFix(string gameDirectory) => new();
         }

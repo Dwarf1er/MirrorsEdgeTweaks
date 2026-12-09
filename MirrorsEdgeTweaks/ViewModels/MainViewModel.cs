@@ -147,6 +147,15 @@ namespace MirrorsEdgeTweaks.ViewModels
                 return;
             }
 
+            // Without a saved folder, a Steam copy is picked up from Steam's library list, and saved like a selected folder.
+            if (string.IsNullOrEmpty(Session.Config.GameDirectoryPath)
+                && await Task.Run(_steamService.FindGameDirectory) is { } steamGameDirectory
+                && IsValidGameDirectory(steamGameDirectory))
+            {
+                await ProcessGameDirectoryAsync(steamGameDirectory);
+                return;
+            }
+
             _ = Task.Run(BackupRetentionService.PruneOrphanedBackups);
 
             Session.Config.GameDirectoryPath = null;
