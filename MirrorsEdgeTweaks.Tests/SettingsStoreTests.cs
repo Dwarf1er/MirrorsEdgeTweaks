@@ -177,5 +177,46 @@ namespace MirrorsEdgeTweaks.Tests
 
             Assert.Equal(original, loaded);
         }
+
+        [Fact]
+        public void ResolvePath_KeepsTheFileNextToTheExecutable()
+        {
+            string baseDirectory = Path.Combine(Path.GetTempPath(), "Tweaks");
+
+            Assert.Equal(Path.Combine(baseDirectory, IniFileName),
+                SettingsStore.ResolvePath(baseDirectory, appImagePath: null, isMacOs: false, homeDirectory: "/home/player"));
+        }
+
+        [Fact]
+        public void ResolvePath_KeepsAnAppImagesFileNextToTheAppImage_NotInItsReadOnlyMount()
+        {
+            string appImage = Path.Combine(Path.GetTempPath(), "Downloads", "MirrorsEdgeTweaks-x86_64.AppImage");
+
+            Assert.Equal(Path.Combine(Path.GetTempPath(), "Downloads", IniFileName),
+                SettingsStore.ResolvePath("/tmp/.mount_Mirror1a2b3c/usr/bin/", appImage, isMacOs: false, homeDirectory: "/home/player"));
+        }
+
+        [Fact]
+        public void ResolvePath_KeepsAMacAppBundlesFileInApplicationSupport()
+        {
+            string home = Path.Combine(Path.GetTempPath(), "home");
+
+            Assert.Equal(Path.Combine(home, "Library", "Application Support", "MirrorsEdgeTweaks", IniFileName),
+                SettingsStore.ResolvePath("/Applications/Mirror's Edge Tweaks.app/Contents/MacOS/", null, isMacOs: true, home));
+            Assert.Equal(Path.Combine("/Users/player/Tweaks/", IniFileName),
+                SettingsStore.ResolvePath("/Users/player/Tweaks/", null, isMacOs: true, home));
+        }
+
+        [Fact]
+        public void Save_CreatesTheSettingsFolder()
+        {
+            using var temp = new TempDirectory();
+            string path = Path.Combine(temp.Path, "Application Support", "MirrorsEdgeTweaks", IniFileName);
+            var store = new SettingsStore(new FileService(), path);
+
+            store.Save(new AppSettings { GameDirectoryPath = "/games/mirrors edge" });
+
+            Assert.Equal("/games/mirrors edge", store.Load().GameDirectoryPath);
+        }
     }
 }
