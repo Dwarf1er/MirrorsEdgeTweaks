@@ -432,3 +432,6 @@ FodyWeavers.xsd
 
 # Mirror's Edge Tweaks config
 metweaksconfig.ini
+
+# Packaging output
+dist/

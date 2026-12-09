@@ -10,11 +10,8 @@ permissions:
   contents: write
 
 jobs:
-  publish:
-    runs-on: windows-latest
-
-    env:
-      CI: "true"
+  verify:
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
@@ -46,36 +43,26 @@ jobs:
             throw "Tag $env:GITHUB_REF_NAME does not match version $version in MirrorsEdgeTweaks.csproj."
           }
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v6
+  build:
+    needs: verify
+    uses: ./.github/workflows/build.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
         with:
-          global-json-file: global.json
+          pattern: package-*
+          path: dist
+          merge-multiple: true
 
-      - name: Build (Release, warnings as errors)
-        run: dotnet build MirrorsEdgeTweaks.slnx --configuration Release -warnaserror
-
-      - name: Test
-        run: dotnet test --solution MirrorsEdgeTweaks.slnx --configuration Release --no-build
-
-      - name: Publish
-        run: dotnet publish MirrorsEdgeTweaks/MirrorsEdgeTweaks.csproj --configuration Release -p:PublishProfile=FolderProfile --output publish
-
-      - name: Package zip
-        shell: pwsh
-        run: |
-          $extra = Get-ChildItem publish -Recurse -File | Where-Object Name -notin "Mirror's Edge Tweaks.exe", "Mirror's Edge Tweaks.pdb"
-          if ($extra) {
-            throw "The release zip would leave out: $($extra.Name -join ', ')"
-          }
-          $exe = "publish/Mirror's Edge Tweaks.exe"
-          Compress-Archive -LiteralPath $exe -DestinationPath MirrorsEdgeTweaks.zip
-          $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
-          "SHA-256 of Mirror's Edge Tweaks.exe: $hash" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
-
-      - name: Create GitHub release with asset
+      - name: Create GitHub release with assets
         uses: softprops/action-gh-release@v3
         with:
-          files: MirrorsEdgeTweaks.zip
+          files: dist/*
           draft: true
           prerelease: ${{ contains(github.ref_name, '-') }}
           generate_release_notes: true

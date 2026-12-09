@@ -1,0 +1,108 @@
+name: Build
+
+# Builds, tests, publishes and packages the app for every supported platform.
+# CI and Release both run this workflow. Each package is uploaded as an artifact named package-<rid>.
+
+on:
+  workflow_call:
+
+jobs:
+  build:
+    name: ${{ matrix.rid }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Windows keeps upstream's framework-dependent build, which needs the .NET Desktop Runtime.
+          - os: windows-latest
+            rid: win-x64
+            publish-args: --self-contained false
+            test: true
+          # Linux and macOS players rarely have the .NET runtime, so those builds carry it.
+          - os: ubuntu-latest
+            rid: linux-x64
+            publish-args: --self-contained true -p:EnableCompressionInSingleFile=true
+            test: true
+          # macOS executables must be signed to run on Apple Silicon, and only a macOS runner ad-hoc signs them when publishing.
+          - os: macos-latest
+            rid: osx-arm64
+            publish-args: --self-contained true -p:EnableCompressionInSingleFile=true
+            test: true
+          - os: macos-latest
+            rid: osx-x64
+            publish-args: --self-contained true -p:EnableCompressionInSingleFile=true
+            test: false
+
+    env:
+      CI: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore MirrorsEdgeTweaks.slnx
+
+      - name: Build (Release, warnings as errors)
+        run: dotnet build MirrorsEdgeTweaks.slnx --configuration Release --no-restore -warnaserror
+
+      - name: Test
+        if: matrix.test
+        run: dotnet test --solution MirrorsEdgeTweaks.slnx --configuration Release --no-build --verbosity normal
+
+      - name: Publish
+        run: >
+          dotnet publish MirrorsEdgeTweaks/MirrorsEdgeTweaks.csproj
+          --configuration Release
+          --runtime ${{ matrix.rid }}
+          ${{ matrix.publish-args }}
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          --output publish
+
+      # The SkiaSharp and HarfBuzzSharp packages add native debug symbols, which players do not need.
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $exe = "publish/Mirror's Edge Tweaks.exe"
+          Compress-Archive -LiteralPath $exe -DestinationPath "dist/MirrorsEdgeTweaks-${{ matrix.rid }}.zip"
+          $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
+          "SHA-256 of Mirror's Edge Tweaks.exe (${{ matrix.rid }}): $hash" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          mkdir -p dist
+          exe="publish/Mirror's Edge Tweaks"
+          tar -czf "dist/MirrorsEdgeTweaks-${{ matrix.rid }}.tar.gz" -C publish "Mirror's Edge Tweaks"
+          packaging/linux/build-appimage.sh "$exe" "$PWD/dist/MirrorsEdgeTweaks-x86_64.AppImage"
+          echo "SHA-256 of Mirror's Edge Tweaks (${{ matrix.rid }}): $(sha256sum "$exe" | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # ditto keeps the executable bit and the ad-hoc signature, which a plain zip can lose.
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          mkdir -p dist
+          exe="publish/Mirror's Edge Tweaks"
+          ditto -c -k "$exe" "dist/MirrorsEdgeTweaks-${{ matrix.rid }}.zip"
+          echo "SHA-256 of Mirror's Edge Tweaks (${{ matrix.rid }}): $(shasum -a 256 "$exe" | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.rid }}
+          path: dist/*
+          if-no-files-found: error

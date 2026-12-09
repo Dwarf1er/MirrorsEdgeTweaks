@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Mirror's Edge Tweaks
+Comment=Modding, settings and fixes for Mirror's Edge
+Exec=mirrors-edge-tweaks
+Icon=mirrors-edge-tweaks
+Categories=Game;Utility;
+Terminal=false
