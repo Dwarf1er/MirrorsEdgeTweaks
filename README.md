@@ -71,6 +71,20 @@ For further information and guides, refer to the [wiki](https://github.com/softs
 
 ### Linux
 
+The quickest way is the install script. It downloads the latest AppImage to `~/Applications` and adds Mirror's Edge Tweaks to your application menu with its icon:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Dwarf1er/MirrorsEdgeTweaks/avalonia/packaging/linux/install.sh | bash
+```
+
+Run the same command again to update. To read the script before running it, download [`install.sh`](packaging/linux/install.sh) and run `bash install.sh`, which also takes:
+
+- `--from FILE` to install an AppImage you already downloaded
+- `--dir DIR` to keep the AppImage somewhere other than `~/Applications`
+- `--uninstall` to remove the AppImage, menu entry and icon (your settings are kept)
+
+To set it up by hand instead:
+
 1. Download `MirrorsEdgeTweaks-x86_64.AppImage` from the [Releases](../../releases) page
    (or `MirrorsEdgeTweaks-linux-x64.tar.gz` if you prefer a plain executable)
 2. Make it executable and run it:
