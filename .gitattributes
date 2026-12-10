@@ -1,2 +1,7 @@
 # The game checks its config files against hashes in MirrorsEdge.exe, so these stock copies must keep their exact bytes.
 MirrorsEdgeTweaks/StockConfig/** -text
+
+# Fork-owned files: keep our version when merging upstream (needs `git config merge.ours.driver true`).
+README.md                   merge=ours
+THIRD-PARTY-NOTICES.md      merge=ours
+.github/workflows/*.yml     merge=ours

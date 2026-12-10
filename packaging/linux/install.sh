@@ -8,7 +8,7 @@
 #   install.sh --uninstall         remove the AppImage, menu entry and icon (settings are kept)
 #
 # Run it straight from GitHub with:
-#   curl -fsSL https://raw.githubusercontent.com/Dwarf1er/MirrorsEdgeTweaks/avalonia/packaging/linux/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Dwarf1er/MirrorsEdgeTweaks/main/packaging/linux/install.sh | bash
 set -euo pipefail
 
 repo="Dwarf1er/MirrorsEdgeTweaks"

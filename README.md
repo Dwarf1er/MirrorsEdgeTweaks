@@ -74,7 +74,7 @@ For further information and guides, refer to the [wiki](https://github.com/softs
 The quickest way is the install script. It downloads the latest AppImage to `~/Applications` and adds Mirror's Edge Tweaks to your application menu with its icon:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Dwarf1er/MirrorsEdgeTweaks/avalonia/packaging/linux/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Dwarf1er/MirrorsEdgeTweaks/main/packaging/linux/install.sh | bash
 ```
 
 Run the same command again to update. To read the script before running it, download [`install.sh`](packaging/linux/install.sh) and run `bash install.sh`, which also takes:
@@ -157,7 +157,6 @@ Report Linux problems in this fork's [issues](../../issues).
 # Clone the repository
 git clone https://github.com/Dwarf1er/MirrorsEdgeTweaks.git
 cd MirrorsEdgeTweaks
-git checkout avalonia
 
 # Restore NuGet packages
 dotnet restore
