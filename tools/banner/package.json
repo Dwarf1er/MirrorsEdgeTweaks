@@ -1,0 +1,12 @@
+{
+  "name": "mirrorsedgetweaks-banner",
+  "private": true,
+  "type": "module",
+  "description": "Regenerates .github/assets/social-preview.png (run `npm run banner`)",
+  "scripts": {
+    "banner": "node banner.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.65.0"
+  }
+}

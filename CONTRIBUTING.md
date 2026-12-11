@@ -54,15 +54,15 @@ with a counter for this build's own releases of it: `5.0.0-avalonia.1`, then `5.
 
 ## Social preview
 
-The repository's social preview is [`.github/assets/social-preview.jpg`](.github/assets/social-preview.jpg): upstream's README artwork,
-cropped to GitHub's 1280×640 with the supported systems added under the logo. To make it again, save upstream's
-[artwork](https://github.com/user-attachments/assets/3c072b76-7266-4468-bda7-922386558c7c) as `upstream.jpg`, then run:
+The repository's social preview is [`.github/assets/social-preview.png`](.github/assets/social-preview.png), made from
+[`tools/banner/banner.html`](tools/banner/banner.html) and the README screenshots in `.github/assets/screenshots/`.
+After changing either, make it again with Node.js (`npm` installs Playwright, which saves the page at GitHub's 1280×640):
 
 ```bash
-magick upstream.jpg -gravity center -crop 1280x640+0+0 +repage \
-  -font NotoSans-Medium.ttf -fill white -pointsize 24 -kerning 6 \
-  -gravity north -annotate +0+468 "WINDOWS   ·   LINUX   ·   MACOS" \
-  -quality 92 .github/assets/social-preview.jpg
+cd tools/banner
+npm install
+npx playwright install chromium   # once
+npm run banner
 ```
 
 GitHub takes it from the repository's settings, under **Social preview**.
