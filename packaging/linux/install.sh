@@ -8,10 +8,10 @@
 #   install.sh --uninstall         remove the AppImage, menu entry and icon (settings are kept)
 #
 # Run it straight from GitHub with:
-#   curl -fsSL https://raw.githubusercontent.com/Dwarf1er/MirrorsEdgeTweaks/main/packaging/linux/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Dwarf1er/MirrorsEdgeTweaks-CrossPlatform/main/packaging/linux/install.sh | bash
 set -euo pipefail
 
-repo="Dwarf1er/MirrorsEdgeTweaks"
+repo="Dwarf1er/MirrorsEdgeTweaks-CrossPlatform"
 app_id="mirrors-edge-tweaks"
 file_name="MirrorsEdgeTweaks-x86_64.AppImage"
 

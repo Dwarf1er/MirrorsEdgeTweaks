@@ -12,7 +12,7 @@ cd "$(git rev-parse --show-toplevel)"
 UPSTREAM_URL="https://github.com/softsoundd/MirrorsEdgeTweaks.git"
 UPSTREAM_WEB="https://github.com/softsoundd/MirrorsEdgeTweaks"
 # GitHub Actions sets these, so the issue links to the repository that the workflow runs in.
-FORK_WEB="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-Dwarf1er/MirrorsEdgeTweaks}"
+FORK_WEB="${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-Dwarf1er/MirrorsEdgeTweaks-CrossPlatform}"
 
 # Upstream files that the fork keeps but does not compile, read from the projects' Compile Remove lists, plus WPF XAML.
 not_compiled() {
