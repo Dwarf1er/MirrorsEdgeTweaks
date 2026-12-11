@@ -22,6 +22,11 @@ in Steam's Proton, or another Wine prefix.
 > Every upstream release is merged here, and this build's versions are named after the release they build on, such as `5.0.0-avalonia.1`.
 > It runs on Windows too, but on Windows the [official app](https://github.com/softsoundd/MirrorsEdgeTweaks/releases) gets new releases first.
 
+<p align="center">
+  <img alt="The Game Tweaks tab on Linux, with the mods and patches and whether each is installed" width="400" src=".github/assets/screenshots/game-tweaks.png" />
+  <img alt="The Graphics Tweaks tab on Linux, with the field of view, renderer and resolution settings" width="400" src=".github/assets/screenshots/graphics-tweaks.png" />
+</p>
+
 ## Table of Contents
 
 <!-- mtoc-start -->
