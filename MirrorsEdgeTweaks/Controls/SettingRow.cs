@@ -1,57 +1,44 @@
-using Avalonia;
-using Avalonia.Controls;
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace MirrorsEdgeTweaks.Controls
 {
     // Shows a bold label in a fixed 190px column, then the content and an optional info button.
-    // Its control theme is in App.axaml.
+    // Its template is in Themes/Generic.xaml.
     public class SettingRow : ContentControl
     {
-        public static readonly StyledProperty<string> LabelProperty =
-            AvaloniaProperty.Register<SettingRow, string>(nameof(Label), string.Empty);
+        static SettingRow()
+        {
+            DefaultStyleKeyProperty.OverrideMetadata(typeof(SettingRow),
+                new FrameworkPropertyMetadata(typeof(SettingRow)));
+        }
+
+        public static readonly DependencyProperty LabelProperty = DependencyProperty.Register(
+            nameof(Label), typeof(string), typeof(SettingRow), new PropertyMetadata(string.Empty));
 
         public string Label
         {
-            get => GetValue(LabelProperty);
+            get => (string)GetValue(LabelProperty);
             set => SetValue(LabelProperty, value);
         }
 
-        public static readonly StyledProperty<ICommand?> InfoCommandProperty =
-            AvaloniaProperty.Register<SettingRow, ICommand?>(nameof(InfoCommand));
+        public static readonly DependencyProperty InfoCommandProperty = DependencyProperty.Register(
+            nameof(InfoCommand), typeof(ICommand), typeof(SettingRow), new PropertyMetadata(null));
 
         public ICommand? InfoCommand
         {
-            get => GetValue(InfoCommandProperty);
+            get => (ICommand?)GetValue(InfoCommandProperty);
             set => SetValue(InfoCommandProperty, value);
         }
 
-        public static readonly StyledProperty<object?> InfoParameterProperty =
-            AvaloniaProperty.Register<SettingRow, object?>(nameof(InfoParameter));
+        public static readonly DependencyProperty InfoParameterProperty = DependencyProperty.Register(
+            nameof(InfoParameter), typeof(object), typeof(SettingRow), new PropertyMetadata(null));
 
         public object? InfoParameter
         {
             get => GetValue(InfoParameterProperty);
             set => SetValue(InfoParameterProperty, value);
-        }
-
-        // The info button is hidden when there is no info command.
-        public static readonly DirectProperty<SettingRow, bool> HasInfoProperty =
-            AvaloniaProperty.RegisterDirect<SettingRow, bool>(nameof(HasInfo), o => o.HasInfo);
-
-        private bool _hasInfo;
-
-        public bool HasInfo
-        {
-            get => _hasInfo;
-            private set => SetAndRaise(HasInfoProperty, ref _hasInfo, value);
-        }
-
-        protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-        {
-            base.OnPropertyChanged(change);
-            if (change.Property == InfoCommandProperty)
-                HasInfo = InfoCommand != null;
         }
     }
 }

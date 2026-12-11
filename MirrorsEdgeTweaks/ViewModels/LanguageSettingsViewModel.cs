@@ -4,7 +4,7 @@ using MirrorsEdgeTweaks.Helpers;
 using MirrorsEdgeTweaks.Models;
 using MirrorsEdgeTweaks.Services;
 using System.IO;
-using Avalonia.Threading;
+using System.Windows.Threading;
 
 namespace MirrorsEdgeTweaks.ViewModels
 {
@@ -241,7 +241,11 @@ namespace MirrorsEdgeTweaks.ViewModels
         // The guard also blocks a retry of the failed language, so it ends once the combo box's echo of the revert has passed.
         private void ClearFailedSelectionEchoGuardWhenIdle()
         {
-            UiThread.PostAt(() => _failedSelectionEchoGuard = null, DispatcherPriority.ApplicationIdle);
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            if (dispatcher == null)
+                _failedSelectionEchoGuard = null;
+            else
+                dispatcher.InvokeAsync(() => _failedSelectionEchoGuard = null, DispatcherPriority.ApplicationIdle);
         }
 
         private async Task OnLanguageChangedAsync(int previousIndex, int value)

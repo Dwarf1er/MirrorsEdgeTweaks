@@ -27,6 +27,17 @@
     <Compile Remove="App.xaml.cs" />
     <Compile Remove="MainWindow.xaml.cs" />
     <Compile Remove="AssemblyInfo.cs" />
+    <Compile Remove="Behaviors\SmoothScrollBehavior.cs" />
+    <Compile Remove="Controls\ExpanderChevronToggle.cs" />
+    <Compile Remove="Controls\SectionExpanderProperties.cs" />
+    <Compile Remove="Controls\SettingRow.cs" />
+    <Compile Remove="Helpers\BindingConverters.cs" />
+    <Compile Remove="Helpers\ConfirmationDialog.cs" />
+    <Compile Remove="Helpers\KeybindCaptureDialog.cs" />
+    <Compile Remove="Helpers\MessageDialog.cs" />
+    <Compile Remove="Helpers\TweaksScriptsUIVersionDialog.cs" />
+    <Compile Remove="Services\FolderPickerService.cs" />
+    <Compile Remove="Services\TabLayoutPreWarmer.cs" />
   </ItemGroup>
 
   <!-- Replaces upstream's target of the same name, which expects a .exe on every platform. -->

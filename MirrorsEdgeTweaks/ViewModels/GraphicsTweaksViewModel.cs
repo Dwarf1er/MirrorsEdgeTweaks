@@ -5,8 +5,8 @@ using MirrorsEdgeTweaks.Services;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
-using Brush = Avalonia.Media.IBrush;
-using Brushes = Avalonia.Media.Brushes;
+using Brush = System.Windows.Media.Brush;
+using Brushes = System.Windows.Media.Brushes;
 
 namespace MirrorsEdgeTweaks.ViewModels
 {

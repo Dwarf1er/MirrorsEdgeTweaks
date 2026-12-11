@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using MirrorsEdgeTweaks.Helpers;
 using MirrorsEdgeTweaks.Services;
 using System.IO;
-using Brushes = Avalonia.Media.Brushes;
+using Brushes = System.Windows.Media.Brushes;
 
 namespace MirrorsEdgeTweaks.ViewModels
 {
@@ -131,7 +131,9 @@ namespace MirrorsEdgeTweaks.ViewModels
 
         private static void Dispatch(Action action)
         {
-            UiThread.Invoke(action);
+            var dispatcher = System.Windows.Application.Current.Dispatcher;
+            if (dispatcher.CheckAccess()) action();
+            else dispatcher.Invoke(action);
         }
 
         public async Task InitializeAsync()
@@ -144,15 +146,6 @@ namespace MirrorsEdgeTweaks.ViewModels
             if (!string.IsNullOrEmpty(Session.Config.GameDirectoryPath) && IsValidGameDirectory(Session.Config.GameDirectoryPath))
             {
                 await ProcessGameDirectoryAsync(Session.Config.GameDirectoryPath);
-                return;
-            }
-
-            // Without a saved folder, a Steam copy is picked up from Steam's library list, and saved like a selected folder.
-            if (string.IsNullOrEmpty(Session.Config.GameDirectoryPath)
-                && await Task.Run(_steamService.FindGameDirectory) is { } steamGameDirectory
-                && IsValidGameDirectory(steamGameDirectory))
-            {
-                await ProcessGameDirectoryAsync(steamGameDirectory);
                 return;
             }
 
@@ -710,8 +703,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                 "You can however override the user folder path if required.\n\n" +
                 "Common reasons to override:\n\n" +
                 "• You launch the game with the -NOHOMEDIR launch argument, so the user folder is inside your game install.\n\n" +
-                "• You run Mirror's Edge through Wine or another compatibility layer, and the user folder is inside its prefix. " +
-                "A Steam copy run through Proton is found automatically.",
+                "• You run Mirror's Edge via non-Windows operating systems, and the user folder is inside a prefix or other directory.",
                 DialogMessageType.Information);
         }
 
@@ -719,7 +711,7 @@ namespace MirrorsEdgeTweaks.ViewModels
         private async Task SelectUserFolderPath()
         {
             string currentPath = UserTdGamePathHelper.ResolveTdGamePath(Session.Config);
-            string? selectedPath = await _folderPicker.PickFolderAsync(
+            string? selectedPath = _folderPicker.PickFolder(
                 "Select the Mirror's Edge user folder",
                 currentPath);
             if (selectedPath == null)
@@ -733,7 +725,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                 return;
             }
 
-            Session.Config.UserFolderPath = UserTdGamePathHelper.IsDefaultPath(normalizedPath, Session.Config.GameDirectoryPath)
+            Session.Config.UserFolderPath = UserTdGamePathHelper.IsDefaultPath(normalizedPath)
                 ? null
                 : normalizedPath;
 
@@ -748,7 +740,7 @@ namespace MirrorsEdgeTweaks.ViewModels
         [RelayCommand]
         private async Task SelectGameDirectory()
         {
-            string? selectedPath = await _folderPicker.PickFolderAsync("Select the main Mirror's Edge game directory", Session.Config.GameDirectoryPath);
+            string? selectedPath = _folderPicker.PickFolder("Select the main Mirror's Edge game directory", Session.Config.GameDirectoryPath);
             if (selectedPath == null)
             {
                 return;

@@ -1,0 +1,8 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:tests="clr-namespace:MirrorsEdgeTweaks.Tests"
+             x:Class="MirrorsEdgeTweaks.Tests.TestSupport.BrushBindingView"
+             x:DataType="tests:WpfCompatTests+BrushSource">
+    <!-- Binds like MainWindow.axaml does, with a compiled binding from a WPF brush property. -->
+    <TextBlock x:Name="Text" Foreground="{CompiledBinding Foreground}" />
+</UserControl>

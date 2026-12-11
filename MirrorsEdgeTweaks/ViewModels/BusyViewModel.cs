@@ -1,4 +1,3 @@
-using MirrorsEdgeTweaks.Helpers;
 using CommunityToolkit.Mvvm.ComponentModel;
 using MirrorsEdgeTweaks.Services;
 using System.Globalization;
@@ -53,12 +52,16 @@ namespace MirrorsEdgeTweaks.ViewModels
 
         protected static void Dispatch(Action action)
         {
-            UiThread.Invoke(action);
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            if (dispatcher == null || dispatcher.CheckAccess()) action();
+            else dispatcher.Invoke(action);
         }
 
         protected static void Post(Action action)
         {
-            UiThread.Post(action);
+            var dispatcher = System.Windows.Application.Current?.Dispatcher;
+            if (dispatcher == null || dispatcher.CheckAccess()) action();
+            else dispatcher.InvokeAsync(action);
         }
 
         protected void ShowProgress(string message, bool isIndeterminate)

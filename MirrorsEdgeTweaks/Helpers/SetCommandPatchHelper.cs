@@ -42,7 +42,7 @@ namespace MirrorsEdgeTweaks.Helpers
 
             try
             {
-                string? fileVersion = PeVersionInfo.GetVersionInfo(exePath).FileVersion;
+                string? fileVersion = FileVersionInfo.GetVersionInfo(exePath).FileVersion;
                 return !string.IsNullOrWhiteSpace(fileVersion)
                     && fileVersion.StartsWith(DlcVersion, StringComparison.OrdinalIgnoreCase);
             }

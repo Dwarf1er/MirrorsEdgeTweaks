@@ -1,62 +1,93 @@
-using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Controls.Documents;
-using Avalonia.Input;
-using Avalonia.Layout;
-using Avalonia.Media;
+using MaterialDesignThemes.Wpf;
 using MirrorsEdgeTweaks.Services;
 using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Documents;
 
 namespace MirrorsEdgeTweaks.Helpers
 {
-    public class MessageDialog : DialogContent
+    public class MessageDialog : System.Windows.Controls.UserControl
     {
         public MessageDialog(string title, string message, DialogMessageType messageType, string? details = null)
         {
-            var messageText = CreateMessage();
+            var border = new System.Windows.Controls.Border
+            {
+                BorderBrush = System.Windows.Media.Brushes.LightGray,
+                BorderThickness = new System.Windows.Thickness(1),
+                CornerRadius = new System.Windows.CornerRadius(8),
+                Background = System.Windows.Media.Brushes.White,
+                Padding = new System.Windows.Thickness(20),
+                MaxWidth = 500,
+                MinWidth = 300
+            };
+
+            var stackPanel = new System.Windows.Controls.StackPanel();
+
+            var titleText = new System.Windows.Controls.TextBlock
+            {
+                Text = title,
+                FontSize = 18,
+                FontWeight = FontWeights.Bold,
+                Margin = new System.Windows.Thickness(0, 0, 0, 16)
+            };
+
+            var messageText = new System.Windows.Controls.TextBlock
+            {
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new System.Windows.Thickness(0, 0, 0, 16),
+                MaxWidth = 450
+            };
+
             ParseAndAddInlines(messageText, message);
 
-            var okButton = CreateButton("OK", null);
-            okButton.HorizontalAlignment = HorizontalAlignment.Right;
+            var okButton = new System.Windows.Controls.Button
+            {
+                Content = "OK",
+                HorizontalAlignment = System.Windows.HorizontalAlignment.Right,
+                Style = (Style)System.Windows.Application.Current.FindResource("MaterialDesignRaisedButton")
+            };
+            okButton.Click += (s, e) => DialogHost.CloseDialogCommand.Execute(null, okButton);
 
-            var stackPanel = new StackPanel();
-            stackPanel.Children.Add(CreateTitle(title));
+            stackPanel.Children.Add(titleText);
             stackPanel.Children.Add(messageText);
             if (!string.IsNullOrEmpty(details))
                 stackPanel.Children.Add(CreateDetailsExpander(details));
             stackPanel.Children.Add(okButton);
 
-            Content = CreateCard(stackPanel);
+            border.Child = stackPanel;
+            Content = border;
         }
 
         // A read-only text box lets players select and copy the details into a bug report.
-        private static Expander CreateDetailsExpander(string details)
+        private static System.Windows.Controls.Expander CreateDetailsExpander(string details)
         {
-            var detailsText = new TextBox
+            var detailsText = new System.Windows.Controls.TextBox
             {
                 Text = details,
                 IsReadOnly = true,
                 TextWrapping = TextWrapping.Wrap,
-                BorderThickness = new Thickness(0),
-                Background = Brushes.Transparent,
+                BorderThickness = new System.Windows.Thickness(0),
+                Background = System.Windows.Media.Brushes.Transparent,
                 FontSize = 11,
-                MaxHeight = 150
+                MaxHeight = 150,
+                VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto
             };
-            ScrollViewer.SetVerticalScrollBarVisibility(detailsText, Avalonia.Controls.Primitives.ScrollBarVisibility.Auto);
+            TextFieldAssist.SetDecorationVisibility(detailsText, Visibility.Collapsed);
 
-            return new Expander
+            var expander = new System.Windows.Controls.Expander
             {
-                Header = new TextBlock { Text = "Technical details", FontSize = 12 },
+                Header = new System.Windows.Controls.TextBlock { Text = "Technical details", FontSize = 12 },
                 Content = detailsText,
-                Background = Brushes.Transparent,
-                Padding = new Thickness(0),
+                Background = System.Windows.Media.Brushes.Transparent,
+                Padding = new System.Windows.Thickness(0),
                 MaxWidth = 450,
-                Margin = new Thickness(0, 0, 0, 16),
-                HorizontalAlignment = HorizontalAlignment.Stretch
+                Margin = new System.Windows.Thickness(0, 0, 0, 16)
             };
+            ExpanderAssist.SetHorizontalHeaderPadding(expander, new System.Windows.Thickness(0, 4, 0, 4));
+            return expander;
         }
 
-        private static void ParseAndAddInlines(TextBlock textBlock, string message)
+        private static void ParseAndAddInlines(System.Windows.Controls.TextBlock textBlock, string message)
         {
             string urlPattern = @"(https?://[^\s]+)";
             var matches = Regex.Matches(message, urlPattern);
@@ -67,43 +98,35 @@ namespace MirrorsEdgeTweaks.Helpers
                 return;
             }
 
-            var inlines = textBlock.Inlines ??= new InlineCollection();
             int lastIndex = 0;
             foreach (Match match in matches)
             {
                 if (match.Index > lastIndex)
                 {
-                    inlines.Add(new Run(message.Substring(lastIndex, match.Index - lastIndex)));
+                    string textBefore = message.Substring(lastIndex, match.Index - lastIndex);
+                    textBlock.Inlines.Add(new Run(textBefore));
                 }
 
-                inlines.Add(CreateHyperlink(match.Value));
+                string url = match.Value;
+                var hyperlink = new Hyperlink(new Run(url))
+                {
+                    NavigateUri = new Uri(url)
+                };
+                hyperlink.RequestNavigate += (s, e) =>
+                {
+                    UnelevatedLauncher.OpenUrl(e.Uri.AbsoluteUri);
+                    e.Handled = true;
+                };
+                textBlock.Inlines.Add(hyperlink);
+
                 lastIndex = match.Index + match.Length;
             }
 
             if (lastIndex < message.Length)
             {
-                inlines.Add(new Run(message.Substring(lastIndex)));
+                string textAfter = message.Substring(lastIndex);
+                textBlock.Inlines.Add(new Run(textAfter));
             }
-        }
-
-        // TextBlock inlines cannot take input, so the link is a clickable text block hosted inline.
-        private static InlineUIContainer CreateHyperlink(string url)
-        {
-            var link = new TextBlock
-            {
-                Text = url,
-                Foreground = Application.Current?.TryGetResource("MaterialHyperlinkBrush", null, out object? brush) == true
-                    ? brush as IBrush
-                    : Brushes.RoyalBlue,
-                TextDecorations = TextDecorations.Underline,
-                Cursor = new Cursor(StandardCursorType.Hand)
-            };
-            link.PointerReleased += (_, e) =>
-            {
-                UnelevatedLauncher.OpenUrl(url);
-                e.Handled = true;
-            };
-            return new InlineUIContainer(link) { BaselineAlignment = BaselineAlignment.TextBottom };
         }
     }
 }

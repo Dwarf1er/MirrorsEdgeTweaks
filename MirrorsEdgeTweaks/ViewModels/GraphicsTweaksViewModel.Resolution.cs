@@ -1,7 +1,7 @@
 using MirrorsEdgeTweaks.Helpers;
 using MirrorsEdgeTweaks.Services;
 using System.IO;
-using Brushes = Avalonia.Media.Brushes;
+using Brushes = System.Windows.Media.Brushes;
 
 namespace MirrorsEdgeTweaks.ViewModels
 {
@@ -255,7 +255,9 @@ namespace MirrorsEdgeTweaks.ViewModels
                     return;
                 }
 
-                await UiThread.InvokeAsync(() =>
+                var dispatcher = System.Windows.Application.Current.Dispatcher;
+
+                await dispatcher.InvokeAsync(() =>
                 {
                     _downloadProgress.IsDownloadProgressIndeterminate = true;
                     _downloadProgress.IsDownloadProgressVisible = true;
@@ -284,7 +286,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                     }
                 });
 
-                await UiThread.InvokeAsync(() =>
+                await dispatcher.InvokeAsync(() =>
                 {
                     UpdateHighResFixStatus(selectedResolution.Width, wasUIScalingActive);
                     _downloadProgress.IsDownloadProgressVisible = false;
@@ -302,11 +304,11 @@ namespace MirrorsEdgeTweaks.ViewModels
             SetSilently(() =>
             {
                 Resolutions.Clear();
-                var current = GetCurrentResolutionFromConfig();
-                foreach (var resolution in ResolutionHelper.GetAvailableResolutions(current))
+                foreach (var resolution in ResolutionHelper.GetAvailableResolutions())
                     Resolutions.Add(resolution);
 
                 ResolutionHelper.Resolution? match = null;
+                var current = GetCurrentResolutionFromConfig();
                 if (current != null)
                     match = Resolutions.FirstOrDefault(r => r.Width == current.Width && r.Height == current.Height);
 
@@ -333,11 +335,11 @@ namespace MirrorsEdgeTweaks.ViewModels
             SetSilently(() =>
             {
                 Resolutions.Clear();
-                var current = GetCurrentResolutionFromConfig();
-                foreach (var resolution in ResolutionHelper.GetAvailableResolutions(current))
+                foreach (var resolution in ResolutionHelper.GetAvailableResolutions())
                     Resolutions.Add(resolution);
 
                 ResolutionHelper.Resolution? match = null;
+                var current = GetCurrentResolutionFromConfig();
                 if (current != null)
                     match = Resolutions.FirstOrDefault(r => r.Width == current.Width && r.Height == current.Height);
 

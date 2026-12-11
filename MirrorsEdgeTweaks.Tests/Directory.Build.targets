@@ -3,4 +3,11 @@
   <ItemGroup>
     <PackageReference Include="Avalonia.Headless" Version="12.2.1" />
   </ItemGroup>
+
+  <!-- Upstream's tests of WPF-only code, kept so their changes merge cleanly but not compiled. -->
+  <ItemGroup Label="Upstream WPF tests">
+    <Compile Remove="SectionExpanderResourceTests.cs" />
+    <Compile Remove="TabLayoutPreWarmerTests.cs" />
+    <Compile Remove="TestSupport\StaWpfTestRunner.cs" />
+  </ItemGroup>
 </Project>

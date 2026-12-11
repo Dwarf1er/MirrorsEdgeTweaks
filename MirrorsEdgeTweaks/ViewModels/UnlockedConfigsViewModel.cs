@@ -8,7 +8,7 @@ namespace MirrorsEdgeTweaks.ViewModels
         [NotifyPropertyChangedFor(nameof(IsPatched))]
         [NotifyPropertyChangedFor(nameof(IsPatchIncomplete))]
         private string _unlockedConfigsStatus = "N/A";
-        [ObservableProperty] private Avalonia.Media.IBrush _unlockedConfigsStatusForeground = Avalonia.Media.Brushes.Gray;
+        [ObservableProperty] private System.Windows.Media.Brush _unlockedConfigsStatusForeground = System.Windows.Media.Brushes.Gray;
         [ObservableProperty] private bool _isPatchConfigsEnabled = false;
         [ObservableProperty] private bool _isUnpatchConfigsEnabled = false;
 
