@@ -1,0 +1,45 @@
+<Project>
+  <!--
+    Fork: the Avalonia side of MirrorsEdgeTweaks.csproj, which stays as upstream wrote it.
+    Upstream's WPF files stay in the tree so its changes to them merge cleanly, but they are not compiled.
+    Each one has an Avalonia counterpart, listed in FORK.md, where those changes are ported by hand.
+  -->
+  <PropertyGroup>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Remove="Microsoft.Xaml.Behaviors.Wpf" />
+    <PackageReference Remove="MaterialDesignThemes" />
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="DialogHost.Avalonia" Version="0.12.4" />
+    <PackageReference Include="Material.Avalonia" Version="3.22.1" />
+    <PackageReference Include="Material.Icons.Avalonia" Version="3.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Remove="Icon.ico" />
+    <AvaloniaResource Include="Icon.ico" />
+  </ItemGroup>
+
+  <ItemGroup Label="Upstream WPF files">
+    <Compile Remove="App.xaml.cs" />
+    <Compile Remove="MainWindow.xaml.cs" />
+    <Compile Remove="AssemblyInfo.cs" />
+  </ItemGroup>
+
+  <!-- Replaces upstream's target of the same name, which expects a .exe on every platform. -->
+  <Target Name="RenamePublishedExecutable" AfterTargets="Publish">
+    <PropertyGroup>
+      <_PublishedExe>$(PublishDir)$(AssemblyName)$(_NativeExecutableExtension)</_PublishedExe>
+      <_PublishedPdb>$(PublishDir)$(AssemblyName).pdb</_PublishedPdb>
+      <_ReleaseExe>$(PublishDir)Mirror's Edge Tweaks$(_NativeExecutableExtension)</_ReleaseExe>
+      <_ReleasePdb>$(PublishDir)Mirror's Edge Tweaks.pdb</_ReleasePdb>
+    </PropertyGroup>
+    <Delete Files="$(_ReleaseExe)" />
+    <Delete Files="$(_ReleasePdb)" />
+    <Move SourceFiles="$(_PublishedExe)" DestinationFiles="$(_ReleaseExe)" Condition="Exists('$(_PublishedExe)')" />
+    <Move SourceFiles="$(_PublishedPdb)" DestinationFiles="$(_ReleasePdb)" Condition="Exists('$(_PublishedPdb)')" />
+  </Target>
+</Project>

@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    Fork: runs after the upstream project file and before the .NET SDK works out the target framework,
+    so the projects build for every platform without WPF or Windows Forms while their files stay as upstream wrote them.
+    Each project's Directory.Build.props points BeforeMicrosoftNETSdkTargets here.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <UseWPF>false</UseWPF>
+    <UseWindowsForms>false</UseWindowsForms>
+  </PropertyGroup>
+</Project>

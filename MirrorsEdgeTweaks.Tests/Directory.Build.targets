@@ -1,0 +1,6 @@
+<Project>
+  <!-- Fork: the Avalonia side of MirrorsEdgeTweaks.Tests.csproj, which stays as upstream wrote it. -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.2.1" />
+  </ItemGroup>
+</Project>

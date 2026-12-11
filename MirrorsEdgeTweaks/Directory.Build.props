@@ -1,0 +1,8 @@
+<Project>
+  <!-- Fork: keeps the repository's shared settings, and switches the project to Avalonia (see build/Avalonia.BeforeSdk.targets). -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)..'))" />
+
+  <PropertyGroup>
+    <BeforeMicrosoftNETSdkTargets>$(MSBuildThisFileDirectory)..\build\Avalonia.BeforeSdk.targets</BeforeMicrosoftNETSdkTargets>
+  </PropertyGroup>
+</Project>
