@@ -4,7 +4,7 @@ A tool for modding, tweaking settings and providing game fixes for Mirror's Edge
 
 > This fork ports [softsoundd's Mirror's Edge Tweaks](https://github.com/softsoundd/MirrorsEdgeTweaks) from WPF to [Avalonia](https://avaloniaui.net/), so it also runs on **Linux** and **macOS**. The tweaks themselves are upstream's; see [Running on Linux](#running-on-linux) for what is different there.
 
-![Version](https://img.shields.io/badge/version-4.5.0-blue.svg)
+![Version](https://img.shields.io/badge/version-5.0.0-blue.svg)
 ![.NET](https://img.shields.io/badge/.NET-10.0-purple.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)
 ![License](https://img.shields.io/badge/license-GPL--3.0-green.svg)
