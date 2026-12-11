@@ -64,5 +64,6 @@ jobs:
         with:
           files: dist/*
           draft: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          # Every tag of this build has a suffix such as -avalonia.1, so only test builds count as pre-releases.
+          prerelease: ${{ contains(github.ref_name, '-beta') || contains(github.ref_name, '-rc') }}
           generate_release_notes: true
