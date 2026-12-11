@@ -1,14 +1,17 @@
-<p align="center">
-  <img src=".github/assets/social-preview.jpg" alt="Mirror's Edge Tweaks (MET) for Windows, Linux and macOS" width="820">
-</p>
+<div align="center">
 
-<p align="center">
-  <a href="../../releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Dwarf1er/MirrorsEdgeTweaks-CrossPlatform?include_prereleases&display_name=tag&color=cd2129"></a>
-  <img alt="Platforms" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey">
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-GPL--3.0-green"></a>
-</p>
+# Mirror's Edge Tweaks
+##### Mods, tweaks and fixes for Mirror's Edge, on Linux, Steam Deck and macOS too
 
-# Mirror's Edge Tweaks, cross-platform
+<img alt="Mirror's Edge Tweaks logo" height="140" src="packaging/linux/mirrors-edge-tweaks.png" />
+
+![License](https://img.shields.io/github/license/Dwarf1er/MirrorsEdgeTweaks-CrossPlatform?style=for-the-badge)
+![Issues](https://img.shields.io/github/issues/Dwarf1er/MirrorsEdgeTweaks-CrossPlatform?style=for-the-badge)
+![PRs](https://img.shields.io/github/issues-pr/Dwarf1er/MirrorsEdgeTweaks-CrossPlatform?style=for-the-badge)
+![Stars](https://img.shields.io/github/stars/Dwarf1er/MirrorsEdgeTweaks-CrossPlatform?style=for-the-badge)
+![Release](https://img.shields.io/github/v/release/Dwarf1er/MirrorsEdgeTweaks-CrossPlatform?include_prereleases&style=for-the-badge)
+
+</div>
 
 [Mirror's Edge Tweaks](https://github.com/softsoundd/MirrorsEdgeTweaks) by softsoundd is a tool for modding, tweaking settings and fixing Mirror's Edge.
 This build brings it to **Linux**, including the **Steam Deck**, and **macOS**, with the same tweaks. It works with the game where it actually runs on those systems:
@@ -18,6 +21,24 @@ in Steam's Proton, or another Wine prefix.
 > This is an unofficial build. Upstream stays a Windows app, and its maintainer [welcomes alternatives for other platforms](https://github.com/softsoundd/MirrorsEdgeTweaks/issues/5).
 > Every upstream release is merged here, and this build's versions are named after the release they build on, such as `5.0.0-avalonia.1`.
 > It runs on Windows too, but on Windows the [official app](https://github.com/softsoundd/MirrorsEdgeTweaks/releases) gets new releases first.
+
+## Table of Contents
+
+<!-- mtoc-start -->
+
+* [Download](#download)
+* [Features](#features)
+* [Setup](#setup)
+  * [Linux](#linux)
+  * [macOS](#macos)
+  * [Windows](#windows)
+* [On Linux and macOS](#on-linux-and-macos)
+* [Reporting problems](#reporting-problems)
+* [Development](#development)
+* [Acknowledgements](#acknowledgements)
+* [License](#license)
+
+<!-- mtoc-end -->
 
 ## Download
 
@@ -170,7 +191,13 @@ If Tweaks shows **User Folder: Not Found**, click it and select the `TdGame` fol
 - **Something that only happens on Linux or macOS, or only in this build:** open an issue [here](../../issues).
 - **A tweak that misbehaves on Windows in the official app too:** report it [upstream](https://github.com/softsoundd/MirrorsEdgeTweaks/issues).
 
-## Credits
+## Development
+
+* [CHANGELOG](CHANGELOG.md): upstream's changes, release by release.
+* [CONTRIBUTING](CONTRIBUTING.md): building, testing and releasing this build.
+* [FORK.md](FORK.md): how this build follows upstream.
+
+## Acknowledgements
 
 Mirror's Edge Tweaks is made by **softsoundd**. If it improves your game, consider supporting their work on Ko-fi:
 
@@ -199,10 +226,6 @@ Licensing details for each component are in [THIRD-PARTY-NOTICES](THIRD-PARTY-NO
 - The Mirror's Edge community for your continued support and encouragement
 - **[UE Viewer](https://github.com/gildor2/UEViewer)** by Konstantin Nosov (Gildor) - Conceptual inspiration for Unreal Engine package decompression
 
-## More
+## License
 
-- [CHANGELOG](CHANGELOG.md): upstream's changes, release by release.
-- [CONTRIBUTING](CONTRIBUTING.md): building, testing and releasing this build.
-- [FORK.md](FORK.md): how this build follows upstream.
-
-Mirror's Edge Tweaks is licensed under the [GPL-3.0](LICENSE).
+This software is licensed under the [GPL-3.0 license](LICENSE).
