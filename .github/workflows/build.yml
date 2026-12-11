@@ -15,7 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Windows keeps upstream's framework-dependent build, which needs the .NET Desktop Runtime.
+          # Windows keeps upstream's framework-dependent build, which needs the .NET 10 Runtime (Avalonia needs no Desktop Runtime).
           - os: windows-latest
             rid: win-x64
             publish-args: --self-contained false
