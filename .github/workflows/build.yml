@@ -2,7 +2,7 @@ name: Build
 
 # Builds, tests, publishes and packages the app for every supported platform.
 # Release runs this workflow, and it can be run by hand from the Actions tab to try the packages before tagging.
-# Each package is uploaded as an artifact named package-<rid>.
+# Each job uploads its packages as an artifact named package-<name>: package-win-x64, package-linux-x64 and package-osx.
 
 on:
   workflow_call:
@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    name: ${{ matrix.rid }}
+    name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
 
     strategy:
@@ -19,23 +19,20 @@ jobs:
         include:
           # Windows keeps upstream's framework-dependent build, which needs the .NET 10 Runtime (Avalonia needs no Desktop Runtime).
           - os: windows-latest
-            rid: win-x64
+            name: win-x64
+            rids: win-x64
             publish-args: --self-contained false
-            test: true
           # Linux and macOS players rarely have the .NET runtime, so those builds carry it.
           - os: ubuntu-latest
-            rid: linux-x64
+            name: linux-x64
+            rids: linux-x64
             publish-args: --self-contained true -p:EnableCompressionInSingleFile=true
-            test: true
           # macOS executables must be signed to run on Apple Silicon, and only a macOS runner ad-hoc signs them when publishing.
+          # One runner publishes both, as macOS runners are scarce and a second job often waits until it is cancelled.
           - os: macos-latest
-            rid: osx-arm64
+            name: osx
+            rids: osx-arm64 osx-x64
             publish-args: --self-contained true -p:EnableCompressionInSingleFile=true
-            test: true
-          - os: macos-latest
-            rid: osx-x64
-            publish-args: --self-contained true -p:EnableCompressionInSingleFile=true
-            test: false
 
     env:
       CI: "true"
@@ -58,18 +55,20 @@ jobs:
         run: dotnet build MirrorsEdgeTweaks.slnx --configuration Release --no-restore -warnaserror
 
       - name: Test
-        if: matrix.test
         run: dotnet test --solution MirrorsEdgeTweaks.slnx --configuration Release --no-build --verbosity normal
 
       - name: Publish
-        run: >
-          dotnet publish MirrorsEdgeTweaks/MirrorsEdgeTweaks.csproj
-          --configuration Release
-          --runtime ${{ matrix.rid }}
-          ${{ matrix.publish-args }}
-          -p:PublishSingleFile=true
-          -p:IncludeNativeLibrariesForSelfExtract=true
-          --output publish
+        shell: bash
+        run: |
+          for rid in ${{ matrix.rids }}; do
+            dotnet publish MirrorsEdgeTweaks/MirrorsEdgeTweaks.csproj \
+              --configuration Release \
+              --runtime "$rid" \
+              ${{ matrix.publish-args }} \
+              -p:PublishSingleFile=true \
+              -p:IncludeNativeLibrariesForSelfExtract=true \
+              --output "publish/$rid"
+          done
 
       # The SkiaSharp and HarfBuzzSharp packages add native debug symbols, which players do not need.
       - name: Package (Windows)
@@ -77,34 +76,36 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          $exe = "publish/Mirror's Edge Tweaks.exe"
-          Compress-Archive -LiteralPath $exe -DestinationPath "dist/MirrorsEdgeTweaks-${{ matrix.rid }}.zip"
+          $exe = "publish/win-x64/Mirror's Edge Tweaks.exe"
+          Compress-Archive -LiteralPath $exe -DestinationPath "dist/MirrorsEdgeTweaks-win-x64.zip"
           $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
-          "SHA-256 of Mirror's Edge Tweaks.exe (${{ matrix.rid }}): $hash" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "SHA-256 of Mirror's Edge Tweaks.exe (win-x64): $hash" | Tee-Object -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Package (Linux)
         if: runner.os == 'Linux'
         shell: bash
         run: |
           mkdir -p dist
-          exe="publish/Mirror's Edge Tweaks"
-          tar -czf "dist/MirrorsEdgeTweaks-${{ matrix.rid }}.tar.gz" -C publish "Mirror's Edge Tweaks"
+          exe="publish/linux-x64/Mirror's Edge Tweaks"
+          tar -czf "dist/MirrorsEdgeTweaks-linux-x64.tar.gz" -C publish/linux-x64 "Mirror's Edge Tweaks"
           packaging/linux/build-appimage.sh "$exe" "$PWD/dist/MirrorsEdgeTweaks-x86_64.AppImage"
-          echo "SHA-256 of Mirror's Edge Tweaks (${{ matrix.rid }}): $(sha256sum "$exe" | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "SHA-256 of Mirror's Edge Tweaks (linux-x64): $(sha256sum "$exe" | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Package (macOS)
         if: runner.os == 'macOS'
         shell: bash
         run: |
           mkdir -p dist
-          exe="publish/Mirror's Edge Tweaks"
           version="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' MirrorsEdgeTweaks/MirrorsEdgeTweaks.csproj | head -n 1)"
-          packaging/macos/build-app.sh "$exe" "$version" "$PWD/dist/MirrorsEdgeTweaks-${{ matrix.rid }}.zip"
-          echo "SHA-256 of Mirror's Edge Tweaks (${{ matrix.rid }}): $(shasum -a 256 "$exe" | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          for rid in ${{ matrix.rids }}; do
+            exe="publish/$rid/Mirror's Edge Tweaks"
+            packaging/macos/build-app.sh "$exe" "$version" "$PWD/dist/MirrorsEdgeTweaks-$rid.zip"
+            echo "SHA-256 of Mirror's Edge Tweaks ($rid): $(shasum -a 256 "$exe" | cut -d' ' -f1)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
 
-      - name: Upload package
+      - name: Upload packages
         uses: actions/upload-artifact@v7
         with:
-          name: package-${{ matrix.rid }}
+          name: package-${{ matrix.name }}
           path: dist/*
           if-no-files-found: error
