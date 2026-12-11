@@ -9,6 +9,11 @@ A file that only upstream changes cannot conflict, so most upstream releases mer
 
 ## Following upstream
 
+The [Upstream watch](.github/workflows/upstream-watch.yml) workflow checks upstream every Monday, and can be run by hand from the
+Actions tab. While upstream has commits that `main` does not, it keeps one issue labelled `upstream-sync` open, saying whether they
+merge cleanly and what to port by hand, and it closes the issue once `main` has caught up. `tools/upstream-sync.sh --check` prints
+the same summary locally. It never merges: merging is this, run locally:
+
 ```sh
 mise run upstream          # or: tools/upstream-sync.sh
 ```
