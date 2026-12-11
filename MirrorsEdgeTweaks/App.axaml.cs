@@ -133,6 +133,28 @@ namespace MirrorsEdgeTweaks
             }
         }
 
+        // Upstream's services talk to Windows: its registry, Steam's registry keys and the shell.
+        // Outside Windows the game runs through Wine, so the fork registers its own services there (see FORK.md).
+        private static void AddPlatformServices(IServiceCollection services)
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                services.AddSingleton<ISteamService, SteamService>();
+                services.AddSingleton<IGameLanguageRegistry, GameLanguageRegistry>();
+                services.AddSingleton<IGameLauncher, GameLauncherService>();
+            }
+            else
+            {
+                services.AddSingleton<ISteamService, UnixSteamService>();
+                services.AddSingleton<IGameLanguageRegistry>(provider =>
+                    new WineLanguageRegistry(() => provider.GetRequiredService<GameSession>().Config.GameDirectoryPath));
+                services.AddSingleton<IGameLauncher>(provider =>
+                    new WineGameLauncher(new GameLauncherService(provider.GetRequiredService<ISteamService>())));
+            }
+
+            services.AddSingleton<ISettingsStore, PlatformSettingsStore>();
+        }
+
         private static void ConfigureServices(IServiceCollection services)
         {
             services.AddSingleton<IDialogService, DialogService>();
@@ -143,12 +165,8 @@ namespace MirrorsEdgeTweaks
             services.AddSingleton<IOffsetFinderService, OffsetFinderService>();
             services.AddSingleton<IUIScalingService, UIScalingService>();
             services.AddSingleton<IGraphicsSettingsService, GraphicsSettingsService>();
-            services.AddSingleton<ISteamService, SteamService>();
-            services.AddSingleton<IGameLanguageRegistry>(provider =>
-                new GameLanguageRegistry(() => provider.GetRequiredService<GameSession>().Config.GameDirectoryPath));
+            AddPlatformServices(services);
             services.AddSingleton<GameLanguageService>();
-            services.AddSingleton<IGameLauncher, GameLauncherService>();
-            services.AddSingleton<ISettingsStore, SettingsStore>();
             services.AddSingleton<IAppSettingsService, AppSettingsService>();
             services.AddSingleton<IGameDataService, GameDataService>();
             services.AddSingleton<ITweakSnapshotService, TweakSnapshotService>();

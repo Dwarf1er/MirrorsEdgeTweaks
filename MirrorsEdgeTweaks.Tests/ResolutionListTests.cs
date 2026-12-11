@@ -7,7 +7,7 @@ namespace MirrorsEdgeTweaks.Tests
         [Fact]
         public void GetResolutionsForScreens_OffersCommonSizesThatFitTheLargestScreen_AndEachScreensOwnSize()
         {
-            var sizes = ResolutionHelper.GetResolutionsForScreens([(1920, 1080), (1680, 1050)])
+            var sizes = ScreenResolutions.ForScreens([(1920, 1080), (1680, 1050)])
                 .Select(r => (r.Width, r.Height))
                 .ToList();
 
@@ -22,7 +22,7 @@ namespace MirrorsEdgeTweaks.Tests
         [Fact]
         public void GetResolutionsForScreens_AddsAnUncommonScreenSize()
         {
-            var sizes = ResolutionHelper.GetResolutionsForScreens([(3000, 2000)]).Select(r => (r.Width, r.Height));
+            var sizes = ScreenResolutions.ForScreens([(3000, 2000)]).Select(r => (r.Width, r.Height));
 
             Assert.Contains((3000, 2000), sizes);
             Assert.Contains((2560, 1600), sizes);
@@ -31,7 +31,7 @@ namespace MirrorsEdgeTweaks.Tests
         [Fact]
         public void GetResolutionsForScreens_OffersSizesUpTo4K_WithoutAnyScreen()
         {
-            var sizes = ResolutionHelper.GetResolutionsForScreens([]).Select(r => (r.Width, r.Height)).ToList();
+            var sizes = ScreenResolutions.ForScreens([]).Select(r => (r.Width, r.Height)).ToList();
 
             Assert.Contains((3840, 2160), sizes);
             Assert.DoesNotContain((5120, 2880), sizes);
@@ -40,6 +40,7 @@ namespace MirrorsEdgeTweaks.Tests
         [Fact]
         public void GetAvailableResolutions_AlwaysOffersTheCurrentResolution_InOrder()
         {
+            Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows lists the display's own modes, as upstream does.");
             var current = new ResolutionHelper.Resolution { Width = 1234, Height = 777 };
 
             var resolutions = ResolutionHelper.GetAvailableResolutions(current);

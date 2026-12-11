@@ -83,7 +83,8 @@ namespace MirrorsEdgeTweaks.Helpers
                 return;
             }
 
-            string keyString = key.ToString();
+            // Upstream's Ue3KeyMap uses WPF's key names, which Avalonia's match except for Caps Lock, which WPF names Capital.
+            string keyString = key == Key.CapsLock ? "Capital" : key.ToString();
             string ue3Key;
 
             if (_ue3KeyMap.TryGetValue(keyString, out ue3Key!))

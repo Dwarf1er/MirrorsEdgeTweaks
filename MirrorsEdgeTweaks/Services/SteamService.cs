@@ -17,9 +17,6 @@ namespace MirrorsEdgeTweaks.Services
     {
         string? GetSteamInstallPath();
         string? GetSteamExecutablePath();
-
-        // Returns the folder of a Steam copy of Mirror's Edge, or null when Steam has none installed.
-        string? FindGameDirectory();
         bool IsSteamGameDirectory(string gameDirectory);
         SteamInstallScriptFixResult ApplyLanguageFix(string gameDirectory);
     }
@@ -28,10 +25,6 @@ namespace MirrorsEdgeTweaks.Services
     {
         public string? GetSteamInstallPath()
         {
-            // Steam's registry keys only exist on Windows.
-            if (!OperatingSystem.IsWindows())
-                return null;
-
             try
             {
                 using var hkcuKey = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
@@ -54,14 +47,6 @@ namespace MirrorsEdgeTweaks.Services
 
         public string? GetSteamExecutablePath()
         {
-            // Outside Windows, the steam command passes -applaunch to the running Steam client, as steam.exe does.
-            if (!OperatingSystem.IsWindows())
-            {
-                return FindSteamCommand(
-                    Environment.GetEnvironmentVariable("PATH"),
-                    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
-            }
-
             string? installPath = GetSteamInstallPath();
             if (string.IsNullOrWhiteSpace(installPath))
                 return null;
@@ -69,21 +54,6 @@ namespace MirrorsEdgeTweaks.Services
             string steamExe = Path.Combine(installPath, "steam.exe");
             return File.Exists(steamExe) ? steamExe : null;
         }
-
-        private const string FlatpakSteamId = "com.valvesoftware.Steam";
-
-        // Looks for the steam command on PATH, then for the launcher that a Flatpak install of Steam exports.
-        internal static string? FindSteamCommand(string? pathVariable, string homeDirectory) =>
-            ExecutableLocator.Find("steam", pathVariable,
-            [
-                Path.Combine("/var/lib/flatpak/exports/bin", FlatpakSteamId),
-                Path.Combine(homeDirectory, ".local", "share", "flatpak", "exports", "bin", FlatpakSteamId),
-            ]);
-
-        public string? FindGameDirectory() =>
-            SteamLibraryLocator.FindGameDirectory(SteamLibraryLocator.GetSteamRoots(
-                OperatingSystem.IsWindows() ? GetSteamInstallPath() : null,
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)));
 
         public bool IsSteamGameDirectory(string gameDirectory)
         {

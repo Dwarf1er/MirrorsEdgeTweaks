@@ -1,0 +1,13 @@
+# Fork: the app builds for every platform, so the analyzer flags upstream's calls to Windows-only APIs (CA1416).
+# These upstream files are left as they are, because none of their Windows-only calls runs or fails outside Windows:
+#   GameLanguageRegistry.cs  App registers WineLanguageRegistry in its place outside Windows.
+#   SteamService.cs          Its registry reads are caught, so Steam's install path is null outside Windows.
+#                            UnixSteamService overrides the members that need it.
+#   UnelevatedLauncher.cs    Only an elevated process uses it, and its shell lookup returns null when COM is missing.
+#   PhysXUpgradeHelper.cs    Reads the registry only after finding nvcuda.dll in the 32-bit Windows system folder,
+#                            which .NET reports as an empty path outside Windows, so the driver is never found there.
+# When an upstream merge adds a Windows-only call elsewhere, the build fails here first. Decide how it behaves
+# outside Windows, then either list its file with the reason or give it a fork counterpart (see FORK.md).
+
+[{Services/GameLanguageRegistry.cs,Services/SteamService.cs,Helpers/UnelevatedLauncher.cs,Helpers/PhysXUpgradeHelper.cs}]
+dotnet_diagnostic.CA1416.severity = none

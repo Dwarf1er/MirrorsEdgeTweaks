@@ -259,109 +259,6 @@ namespace MirrorsEdgeTweaks.Tests
             Assert.Empty(_starter.Calls);
         }
 
-        [Fact]
-        public void LaunchThroughWine_StartsTheGameWithTheWineThatOwnsItsPrefix()
-        {
-            string prefix = CreatePrefix("bottle");
-            string exe = CreateGameExe(Path.Combine(prefix, "drive_c", "Games", "Mirror's Edge"), steam: false);
-
-            CreateWineLauncher().Launch(exe, " -nosound ");
-
-            StartCall call = Assert.Single(_starter.Calls);
-            Assert.Equal(Route.WithEnvironment, call.Route);
-            Assert.Equal("/fake/wine", call.FileName);
-            Assert.Equal($"\"{exe}\" -nosound", call.Arguments);
-            Assert.Equal(Path.GetDirectoryName(exe), call.WorkingDirectory);
-            Assert.Equal(prefix, call.Environment!["WINEPREFIX"]);
-        }
-
-        [Fact]
-        public void LaunchThroughWine_StartsASteamCopyWithAProtonPrefixThroughTheNativeSteamClient()
-        {
-            string steamApps = Path.Combine(_temp.Path, "library", "steamapps");
-            Directory.CreateDirectory(Path.Combine(steamApps, "compatdata", "17410", "pfx"));
-            string exe = CreateGameExe(Path.Combine(steamApps, "common", "mirrors edge"), steam: true);
-            string steam = CreateSteamInstall();
-
-            CreateWineLauncher(steam).Launch(exe, "-nosound");
-
-            Assert.Equal(
-                new[] { new StartCall(Route.Direct, steam, "-applaunch 17410 -nosound", Path.GetDirectoryName(steam)!) },
-                _starter.Calls);
-        }
-
-        [Fact]
-        public void LaunchThroughWine_StartsASteamCopyInsideABottleWithThatBottlesSteamClient()
-        {
-            string prefix = CreatePrefix("bottle");
-            string steamDirectory = Directory.CreateDirectory(Path.Combine(prefix, "drive_c", "Program Files (x86)", "Steam")).FullName;
-            string steamExe = Path.Combine(steamDirectory, "steam.exe");
-            File.WriteAllBytes(steamExe, Array.Empty<byte>());
-            string exe = CreateGameExe(Path.Combine(steamDirectory, "steamapps", "common", "mirrors edge"), steam: true);
-
-            CreateWineLauncher().Launch(exe, "-nosound");
-
-            StartCall call = Assert.Single(_starter.Calls);
-            Assert.Equal(Route.WithEnvironment, call.Route);
-            Assert.Equal($"\"{steamExe}\" -applaunch 17410 -nosound", call.Arguments);
-            Assert.Equal(steamDirectory, call.WorkingDirectory);
-            Assert.Equal(prefix, call.Environment!["WINEPREFIX"]);
-        }
-
-        [Fact]
-        public void LaunchThroughWine_ReportsAPrefixThatAnotherProgramManages_WithoutStartingAnything()
-        {
-            string prefix = CreatePrefix("bottle");
-            string exe = CreateGameExe(Path.Combine(prefix, "drive_c", "Games", "Mirror's Edge"), steam: false);
-            var launcher = new GameLauncherService(new FakeSteamService(null), _starter, runsThroughWine: true,
-                resolveWine: _ => throw new UserFacingException("Start the game from Lutris."));
-
-            var ex = Assert.Throws<UserFacingException>(() => launcher.Launch(exe, string.Empty));
-
-            Assert.Equal("Start the game from Lutris.", ex.Message);
-            Assert.Empty(_starter.Calls);
-        }
-
-        [Fact]
-        public void LaunchThroughWine_NamesWineWhenItFailsToStart()
-        {
-            string prefix = CreatePrefix("bottle");
-            string exe = CreateGameExe(Path.Combine(prefix, "drive_c", "Games", "Mirror's Edge"), steam: false);
-            _starter.DirectFailure = new Win32Exception(ErrorFileNotFound);
-
-            var ex = Assert.Throws<UserFacingException>(() => CreateWineLauncher().Launch(exe, string.Empty));
-
-            Assert.Equal("Wine could not start Mirror's Edge.", ex.Message);
-        }
-
-        private GameLauncherService CreateWineLauncher(string? steamExe = null) =>
-            new(new FakeSteamService(steamExe), _starter, runsThroughWine: true,
-                resolveWine: prefix => new WineCommand("/fake/wine", prefix?.Path));
-
-        private string CreatePrefix(string name)
-        {
-            string prefix = Directory.CreateDirectory(Path.Combine(_temp.Path, name)).FullName;
-            File.WriteAllText(Path.Combine(prefix, "system.reg"), "WINE REGISTRY Version 2\n");
-            return prefix;
-        }
-
-        private static string CreateGameExe(string gameDirectory, bool steam)
-        {
-            string binaries = Directory.CreateDirectory(Path.Combine(gameDirectory, "Binaries")).FullName;
-            string exe = Path.Combine(binaries, "MirrorsEdge.exe");
-            if (steam)
-            {
-                var cave = CaveSection.Open(SyntheticPe.Build(), versionTag: "steam");
-                cave.Alloc(16);
-                File.WriteAllBytes(exe, cave.Finalize());
-            }
-            else
-            {
-                File.WriteAllBytes(exe, SyntheticPe.Build());
-            }
-            return exe;
-        }
-
         private GameLauncherService CreateLauncher(string? steamExe = null) =>
             new(new FakeSteamService(steamExe), _starter);
 
@@ -385,12 +282,10 @@ namespace MirrorsEdgeTweaks.Tests
         {
             Direct,
             Shell,
-            Unelevated,
-            WithEnvironment
+            Unelevated
         }
 
-        private sealed record StartCall(Route Route, string FileName, string Arguments, string WorkingDirectory,
-            IReadOnlyDictionary<string, string>? Environment = null);
+        private sealed record StartCall(Route Route, string FileName, string Arguments, string WorkingDirectory);
 
         private sealed class FakeProcessStarter : IProcessStarter
         {
@@ -415,13 +310,6 @@ namespace MirrorsEdgeTweaks.Tests
                     throw ShellFailure;
             }
 
-            public void StartWithEnvironment(string fileName, string arguments, string workingDirectory, IReadOnlyDictionary<string, string> environment)
-            {
-                Calls.Add(new StartCall(Route.WithEnvironment, fileName, arguments, workingDirectory, environment));
-                if (DirectFailure != null)
-                    throw DirectFailure;
-            }
-
             public bool TryStartUnelevated(string fileName, string arguments, string workingDirectory)
             {
                 Calls.Add(new StartCall(Route.Unelevated, fileName, arguments, workingDirectory));
@@ -439,7 +327,6 @@ namespace MirrorsEdgeTweaks.Tests
 
             public string? GetSteamInstallPath() => _steamExe == null ? null : Path.GetDirectoryName(_steamExe);
             public string? GetSteamExecutablePath() => _steamExe;
-            public string? FindGameDirectory() => null;
             public bool IsSteamGameDirectory(string gameDirectory) => false;
             public SteamInstallScriptFixResult ApplyLanguageFix(string gameDirectory) => new();
         }

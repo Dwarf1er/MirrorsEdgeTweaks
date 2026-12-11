@@ -2,7 +2,7 @@ using System.IO;
 
 namespace MirrorsEdgeTweaks.Services
 {
-    // These settings are stored in metweaksconfig.ini, normally next to the executable (see SettingsStore.ResolvePath).
+    // These settings are stored in metweaksconfig.ini next to the executable.
     // A null value means that the key is absent from the file.
     public sealed record AppSettings
     {
@@ -29,30 +29,8 @@ namespace MirrorsEdgeTweaks.Services
 
         // Older versions save the file in the working directory, so a copy there is read when the executable's folder has none.
         public SettingsStore(IFileService fileService)
-            : this(
-                fileService,
-                ResolvePath(
-                    AppContext.BaseDirectory,
-                    Environment.GetEnvironmentVariable("APPIMAGE"),
-                    OperatingSystem.IsMacOS(),
-                    Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)),
-                Path.GetFullPath(IniFileName))
+            : this(fileService, Path.Combine(AppContext.BaseDirectory, IniFileName), Path.GetFullPath(IniFileName))
         {
-        }
-
-        // The file sits next to the executable, so Tweaks stays portable.
-        // An AppImage runs from a read-only mount whose path changes on every launch, so its file sits next to the AppImage instead.
-        // A macOS app bundle must not change after it is signed, so its file goes in the user's Application Support folder.
-        internal static string ResolvePath(string baseDirectory, string? appImagePath, bool isMacOs, string homeDirectory)
-        {
-            if (!string.IsNullOrWhiteSpace(appImagePath) && Path.GetDirectoryName(appImagePath) is { Length: > 0 } appImageDirectory)
-                return Path.Combine(appImageDirectory, IniFileName);
-
-            string normalized = baseDirectory.Replace('\\', '/');
-            if (isMacOs && normalized.Contains(".app/Contents/MacOS", StringComparison.Ordinal))
-                return Path.Combine(homeDirectory, "Library", "Application Support", "MirrorsEdgeTweaks", IniFileName);
-
-            return Path.Combine(baseDirectory, IniFileName);
         }
 
         internal SettingsStore(IFileService fileService, string path, string? workingDirectoryPath = null)
@@ -105,16 +83,7 @@ namespace MirrorsEdgeTweaks.Services
                 $"Cm360={settings.Cm360}",
                 $"LaunchArguments={settings.LaunchArguments}"
             };
-            try
-            {
-                _fileService.WriteAllLines(_path, lines);
-            }
-            catch (DirectoryNotFoundException) when (Path.GetDirectoryName(_path) is { Length: > 0 } directory)
-            {
-                // Only a settings folder outside the executable's folder, such as Application Support on macOS, can be missing.
-                _fileService.CreateDirectory(directory);
-                _fileService.WriteAllLines(_path, lines);
-            }
+            _fileService.WriteAllLines(_path, lines);
         }
     }
 }

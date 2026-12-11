@@ -22,9 +22,6 @@ namespace MirrorsEdgeTweaks.Helpers
         // Explorer shows its own message when it cannot start the program.
         public static bool TryStart(string fileName, string arguments, string workingDirectory)
         {
-            if (!OperatingSystem.IsWindows())
-                return false;
-
             var comObjects = new List<object>();
             try
             {
@@ -52,7 +49,6 @@ namespace MirrorsEdgeTweaks.Helpers
             Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose();
         }
 
-        [System.Runtime.Versioning.SupportedOSPlatform("windows")]
         private static IShellDispatch2? FindDesktopShell(List<object> comObjects)
         {
             try

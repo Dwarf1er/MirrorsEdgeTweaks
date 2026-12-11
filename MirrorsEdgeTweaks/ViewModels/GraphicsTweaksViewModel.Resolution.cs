@@ -304,7 +304,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             SetSilently(() =>
             {
                 Resolutions.Clear();
-                foreach (var resolution in ResolutionHelper.GetAvailableResolutions())
+                foreach (var resolution in ResolutionHelper.GetAvailableResolutions(GetCurrentResolutionFromConfig()))
                     Resolutions.Add(resolution);
 
                 ResolutionHelper.Resolution? match = null;
@@ -335,7 +335,7 @@ namespace MirrorsEdgeTweaks.ViewModels
             SetSilently(() =>
             {
                 Resolutions.Clear();
-                foreach (var resolution in ResolutionHelper.GetAvailableResolutions())
+                foreach (var resolution in ResolutionHelper.GetAvailableResolutions(GetCurrentResolutionFromConfig()))
                     Resolutions.Add(resolution);
 
                 ResolutionHelper.Resolution? match = null;

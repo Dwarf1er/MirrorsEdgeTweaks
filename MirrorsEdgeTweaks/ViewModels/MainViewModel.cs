@@ -725,7 +725,7 @@ namespace MirrorsEdgeTweaks.ViewModels
                 return;
             }
 
-            Session.Config.UserFolderPath = UserTdGamePathHelper.IsDefaultPath(normalizedPath)
+            Session.Config.UserFolderPath = UserTdGamePathHelper.IsDefaultPath(normalizedPath, Session.Config.GameDirectoryPath)
                 ? null
                 : normalizedPath;
 

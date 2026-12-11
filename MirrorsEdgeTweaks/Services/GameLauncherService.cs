@@ -16,7 +16,6 @@ namespace MirrorsEdgeTweaks.Services
 
         void StartDirect(string fileName, string arguments, string workingDirectory);
         void StartViaShell(string fileName, string arguments, string workingDirectory);
-        void StartWithEnvironment(string fileName, string arguments, string workingDirectory, IReadOnlyDictionary<string, string> environment);
         bool TryStartUnelevated(string fileName, string arguments, string workingDirectory);
     }
 
@@ -30,37 +29,20 @@ namespace MirrorsEdgeTweaks.Services
 
         private readonly ISteamService _steamService;
         private readonly IProcessStarter _processStarter;
-        private readonly bool _runsThroughWine;
-        private readonly Func<WinePrefix?, WineCommand> _resolveWine;
 
         public GameLauncherService(ISteamService steamService)
-            : this(steamService, new ProcessStarter(), runsThroughWine: !OperatingSystem.IsWindows())
+            : this(steamService, new ProcessStarter())
         {
         }
 
-        internal GameLauncherService(
-            ISteamService steamService,
-            IProcessStarter processStarter,
-            bool runsThroughWine = false,
-            Func<WinePrefix?, WineCommand>? resolveWine = null)
+        internal GameLauncherService(ISteamService steamService, IProcessStarter processStarter)
         {
             _steamService = steamService;
             _processStarter = processStarter;
-            _runsThroughWine = runsThroughWine;
-            _resolveWine = resolveWine ?? (prefix => WineRunner.Resolve(
-                prefix,
-                Environment.GetEnvironmentVariable("PATH"),
-                Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)));
         }
 
         public void Launch(string exePath, string arguments)
         {
-            if (_runsThroughWine)
-            {
-                LaunchThroughWine(exePath, arguments);
-                return;
-            }
-
             if (ExeVersionDetector.IsSteamExecutable(exePath))
             {
                 LaunchViaSteam(arguments);
@@ -74,69 +56,6 @@ namespace MirrorsEdgeTweaks.Services
             }
 
             Start(exePath, arguments, workingDirectory, "Windows could not start Mirror's Edge.");
-        }
-
-        // Outside Windows, a Steam copy with a Proton prefix, or with no prefix at all, starts through the native Steam client.
-        // Any other copy starts with the Wine that owns its prefix, including a Steam client that runs inside a bottle.
-        private void LaunchThroughWine(string exePath, string arguments)
-        {
-            string? binaries = Path.GetDirectoryName(exePath);
-            if (string.IsNullOrWhiteSpace(binaries) || !Directory.Exists(binaries))
-                throw new InvalidOperationException("Could not determine a valid game working directory.");
-
-            WinePrefix? prefix = WinePrefix.Find(Path.GetDirectoryName(binaries));
-            bool isSteamCopy = ExeVersionDetector.IsSteamExecutable(exePath);
-
-            if (isSteamCopy && (prefix == null || prefix.IsProton))
-            {
-                LaunchViaSteam(arguments);
-                return;
-            }
-
-            string target = exePath;
-            string targetArguments = arguments.Trim();
-            string workingDirectory = binaries;
-
-            if (isSteamCopy)
-            {
-                string steamExe = FindSteamExeAbove(binaries) ?? throw new UserFacingException(
-                    "Could not find the Steam client that this copy of Mirror's Edge belongs to. Start the game from Steam.");
-                target = steamExe;
-                targetArguments = BuildSteamApplaunchArguments(arguments);
-                workingDirectory = Path.GetDirectoryName(steamExe)!;
-            }
-
-            WineCommand wine = _resolveWine(prefix);
-
-            var environment = new Dictionary<string, string>();
-            if (wine.PrefixPath != null)
-                environment["WINEPREFIX"] = wine.PrefixPath;
-
-            string wineArguments = $"\"{target}\"" + (targetArguments.Length > 0 ? " " + targetArguments : string.Empty);
-            try
-            {
-                _processStarter.StartWithEnvironment(wine.WinePath, wineArguments, workingDirectory, environment);
-            }
-            catch (Exception ex) when (ex is not UserFacingException)
-            {
-                throw new UserFacingException("Wine could not start Mirror's Edge.", ex);
-            }
-        }
-
-        // A Steam library inside a bottle is <Steam>/steamapps/common/<game>, and steam.exe is in <Steam>.
-        private static string? FindSteamExeAbove(string binaries)
-        {
-            for (DirectoryInfo? current = new DirectoryInfo(binaries); current != null; current = current.Parent)
-            {
-                if (!current.Name.Equals("steamapps", StringComparison.OrdinalIgnoreCase) || current.Parent == null)
-                    continue;
-
-                string? steamExe = Directory.EnumerateFiles(current.Parent.FullName)
-                    .FirstOrDefault(file => Path.GetFileName(file).Equals("steam.exe", StringComparison.OrdinalIgnoreCase));
-                if (steamExe != null)
-                    return steamExe;
-            }
-            return null;
         }
 
         internal static string BuildSteamApplaunchArguments(string gameArguments)
@@ -229,21 +148,6 @@ namespace MirrorsEdgeTweaks.Services
 
         public bool TryStartUnelevated(string fileName, string arguments, string workingDirectory) =>
             UnelevatedLauncher.TryStart(fileName, arguments, workingDirectory);
-
-        public void StartWithEnvironment(string fileName, string arguments, string workingDirectory, IReadOnlyDictionary<string, string> environment)
-        {
-            var startInfo = new ProcessStartInfo
-            {
-                FileName = fileName,
-                Arguments = arguments,
-                WorkingDirectory = workingDirectory,
-                UseShellExecute = false
-            };
-            foreach (var (name, value) in environment)
-                startInfo.Environment[name] = value;
-
-            Process.Start(startInfo)?.Dispose();
-        }
 
         private static void Start(string fileName, string arguments, string workingDirectory, bool useShellExecute)
         {

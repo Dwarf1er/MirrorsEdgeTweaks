@@ -9,24 +9,14 @@ namespace MirrorsEdgeTweaks.Helpers
         private const string PublishedFolderName = "Published";
         private const string CookedPcFolderName = "CookedPC";
 
-        // On Windows, the game keeps its user folder in Documents.
-        // Elsewhere it runs in a Wine prefix, such as Steam's Proton prefix, which has its own Documents folder.
-        public static string GetDefaultTdGamePath(string? gameDirectoryPath = null)
-        {
-            if (!OperatingSystem.IsWindows() && FindPrefixTdGamePath(gameDirectoryPath) is { } prefixPath)
-            {
-                return prefixPath;
-            }
-
-            return Path.Combine(
+        // Fork: outside Windows, the game runs in a Wine prefix, such as Steam's Proton prefix, which has its own Documents folder.
+        public static string GetDefaultTdGamePath(string? gameDirectoryPath = null) =>
+            (OperatingSystem.IsWindows() ? null : WinePrefix.Find(gameDirectoryPath)?.TdGamePath) ??
+            Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                 "EA Games",
                 "Mirror's Edge",
                 "TdGame");
-        }
-
-        // Returns null when no Wine prefix holds the game, or the prefix does not exist yet.
-        internal static string? FindPrefixTdGamePath(string? gameDirectoryPath) => WinePrefix.Find(gameDirectoryPath)?.TdGamePath;
 
         public static string ResolveTdGamePath(GameConfiguration config) =>
             ResolveTdGamePath(config.UserFolderPath, config.GameDirectoryPath, config.LaunchArguments);

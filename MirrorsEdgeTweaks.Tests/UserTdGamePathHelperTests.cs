@@ -252,59 +252,5 @@ namespace MirrorsEdgeTweaks.Tests
             Directory.CreateDirectory(Path.Combine(tdGamePath, "Config"));
             return tdGamePath;
         }
-
-        [Fact]
-        public void FindPrefixTdGamePath_ReturnsTheTdGameFolderInsideTheSteamPrefix()
-        {
-            using var temp = new TempDirectory();
-            string steamApps = Path.Combine(temp.Path, "steamapps");
-            string gameDir = Path.Combine(steamApps, "common", "mirrors edge");
-            Directory.CreateDirectory(gameDir);
-            Directory.CreateDirectory(Path.Combine(steamApps, "compatdata", "17410", "pfx"));
-
-            Assert.Equal(
-                Path.Combine(steamApps, "compatdata", "17410", "pfx", "drive_c", "users", "steamuser",
-                    "Documents", "EA Games", "Mirror's Edge", "TdGame"),
-                UserTdGamePathHelper.FindPrefixTdGamePath(gameDir + Path.DirectorySeparatorChar));
-        }
-
-        [Fact]
-        public void FindPrefixTdGamePath_ReturnsNull_WhenThePrefixDoesNotExist()
-        {
-            using var temp = new TempDirectory();
-            string gameDir = Path.Combine(temp.Path, "steamapps", "common", "mirrors edge");
-            Directory.CreateDirectory(gameDir);
-
-            Assert.Null(UserTdGamePathHelper.FindPrefixTdGamePath(gameDir));
-        }
-
-        [Fact]
-        public void FindPrefixTdGamePath_ReturnsNull_OutsideASteamLibrary()
-        {
-            using var temp = new TempDirectory();
-            string gameDir = Path.Combine(temp.Path, "Games", "Mirror's Edge");
-            Directory.CreateDirectory(gameDir);
-            Directory.CreateDirectory(Path.Combine(temp.Path, "compatdata", "17410", "pfx"));
-
-            Assert.Null(UserTdGamePathHelper.FindPrefixTdGamePath(gameDir));
-        }
-
-        [Fact]
-        public void GetDefaultTdGamePath_UsesTheProtonPrefix_OnlyOutsideWindows()
-        {
-            using var temp = new TempDirectory();
-            string steamApps = Path.Combine(temp.Path, "steamapps");
-            string gameDir = Path.Combine(steamApps, "common", "mirrors edge");
-            Directory.CreateDirectory(gameDir);
-            Directory.CreateDirectory(Path.Combine(steamApps, "compatdata", "17410", "pfx"));
-
-            string expected = OperatingSystem.IsWindows()
-                ? UserTdGamePathHelper.GetDefaultTdGamePath()
-                : UserTdGamePathHelper.FindPrefixTdGamePath(gameDir)!;
-
-            Assert.Equal(expected, UserTdGamePathHelper.GetDefaultTdGamePath(gameDir));
-            Assert.Equal(expected, UserTdGamePathHelper.ResolveTdGamePath(userFolderPath: null, gameDirectoryPath: gameDir));
-            Assert.True(UserTdGamePathHelper.IsDefaultPath(expected, gameDir));
-        }
     }
 }

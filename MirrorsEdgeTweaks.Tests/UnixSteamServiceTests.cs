@@ -3,7 +3,7 @@ using MirrorsEdgeTweaks.Tests.TestSupport;
 
 namespace MirrorsEdgeTweaks.Tests
 {
-    public sealed class SteamServiceTests : IDisposable
+    public sealed class UnixSteamServiceTests : IDisposable
     {
         private readonly TempDirectory _temp = new();
 
@@ -19,7 +19,7 @@ namespace MirrorsEdgeTweaks.Tests
 
             string path = string.Join(Path.PathSeparator, empty, Path.GetDirectoryName(first), Path.Combine(_temp.Path, "second"));
 
-            Assert.Equal(first, SteamService.FindSteamCommand(path, _temp.Path));
+            Assert.Equal(first, UnixSteamService.FindSteamCommand(path, _temp.Path));
         }
 
         [Fact]
@@ -31,7 +31,7 @@ namespace MirrorsEdgeTweaks.Tests
             if (!OperatingSystem.IsWindows())
                 File.SetUnixFileMode(Path.Combine(directory, "steam"), UnixFileMode.UserRead | UnixFileMode.UserWrite);
 
-            Assert.Null(SteamService.FindSteamCommand(directory, _temp.Path));
+            Assert.Null(UnixSteamService.FindSteamCommand(directory, _temp.Path));
         }
 
         [Fact]
@@ -41,7 +41,7 @@ namespace MirrorsEdgeTweaks.Tests
             string launcher = CreateExecutable(
                 Path.Combine(_temp.Path, ".local", "share", "flatpak", "exports", "bin"), "com.valvesoftware.Steam");
 
-            string? found = SteamService.FindSteamCommand(pathVariable: null, _temp.Path);
+            string? found = UnixSteamService.FindSteamCommand(pathVariable: null, _temp.Path);
 
             // A system-wide Flatpak Steam on the test machine is found first.
             if (!File.Exists("/var/lib/flatpak/exports/bin/com.valvesoftware.Steam"))
