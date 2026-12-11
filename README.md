@@ -185,7 +185,9 @@ mise run publish-linux  # self-contained linux-x64 build in publish/
 mise run appimage       # pack that build into dist/MirrorsEdgeTweaks-x86_64.AppImage
 ```
 
-The [CI workflow](.github/workflows/build.yml) builds, tests and packages Windows, Linux and macOS builds on every push, and pushing a version tag such as `4.5.0-avalonia.1` creates a draft release with all of them.
+The [CI workflow](.github/workflows/build.yml) builds, tests and packages Windows, Linux and macOS builds on every push, and pushing a version tag such as `5.0.0-avalonia.1` creates a draft release with all of them.
+
+This fork merges every upstream release. [FORK.md](FORK.md) explains how, and how the fork is laid out so those merges stay clean.
 
 Note that a few tests need the game's files, though these are optional. To run them, point `METWEAKS_GAME_EXES` at a folder of unmodified `MirrorsEdge.exe` files from any supported version, `METWEAKS_TDGAME_PACKAGES` at a folder of unmodified `TdGame.u` files, and `METWEAKS_GAME_DIR` at a game install with unmodified character packages (which the cinematic Faith model tests copy). For example:
 

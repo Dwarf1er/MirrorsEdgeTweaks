@@ -1,7 +1,13 @@
 # The game checks its config files against hashes in MirrorsEdge.exe, so these stock copies must keep their exact bytes.
 MirrorsEdgeTweaks/StockConfig/** -text
 
-# Fork-owned files: keep our version when merging upstream (needs `git config merge.ours.driver true`).
-README.md                   merge=ours
-THIRD-PARTY-NOTICES.md      merge=ours
-.github/workflows/*.yml     merge=ours
+# Fork: upstream files that the fork owns outright, so an upstream merge keeps the fork's version.
+# Needs `git config merge.ours.driver true`, which tools/upstream-sync.sh sets. The script lists upstream's changes to them to port by hand.
+README.md                                                   merge=ours
+THIRD-PARTY-NOTICES.md                                      merge=ours
+.github/workflows/*.yml                                     merge=ours
+.vscode/launch.json                                         merge=ours
+MirrorsEdgeTweaks/Properties/PublishProfiles/*.pubxml       merge=ours
+
+# Fork: line lists that both sides add to, so an upstream merge keeps every line.
+.gitignore                                                  merge=union
