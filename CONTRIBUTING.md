@@ -53,5 +53,15 @@ with a counter for this build's own releases of it: `5.0.0-avalonia.1`, then `5.
 
 ## Social preview
 
-The repository's social preview is [`.github/assets/social-preview.png`](.github/assets/social-preview.png), rendered from the SVG beside it
-with `rsvg-convert -w 1280 -h 640 social-preview.svg -o social-preview.png`. GitHub takes it from the repository's settings, under **Social preview**.
+The repository's social preview is [`.github/assets/social-preview.jpg`](.github/assets/social-preview.jpg): upstream's README artwork,
+cropped to GitHub's 1280×640 with the supported systems added under the logo. To make it again, save upstream's
+[artwork](https://github.com/user-attachments/assets/3c072b76-7266-4468-bda7-922386558c7c) as `upstream.jpg`, then run:
+
+```bash
+magick upstream.jpg -gravity center -crop 1280x640+0+0 +repage \
+  -font NotoSans-Medium.ttf -fill white -pointsize 24 -kerning 6 \
+  -gravity north -annotate +0+468 "WINDOWS   ·   LINUX   ·   MACOS" \
+  -quality 92 .github/assets/social-preview.jpg
+```
+
+GitHub takes it from the repository's settings, under **Social preview**.

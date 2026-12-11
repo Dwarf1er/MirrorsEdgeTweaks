@@ -1,5 +1,5 @@
 <p align="center">
-  <img src=".github/assets/social-preview.png" alt="Mirror's Edge Tweaks for Windows, Linux and macOS" width="820">
+  <img src=".github/assets/social-preview.jpg" alt="Mirror's Edge Tweaks (MET) for Windows, Linux and macOS" width="820">
 </p>
 
 <p align="center">
@@ -18,8 +18,6 @@ in Steam's Proton, or another Wine prefix.
 > This is an unofficial build. Upstream stays a Windows app, and its maintainer [welcomes alternatives for other platforms](https://github.com/softsoundd/MirrorsEdgeTweaks/issues/5).
 > Every upstream release is merged here, and this build's versions are named after the release they build on, such as `5.0.0-avalonia.1`.
 > It runs on Windows too, but on Windows the [official app](https://github.com/softsoundd/MirrorsEdgeTweaks/releases) gets new releases first.
-
-<img width="1280" height="720" alt="Mirror's Edge Tweaks" src="https://github.com/user-attachments/assets/3c072b76-7266-4468-bda7-922386558c7c" />
 
 ## Download
 
