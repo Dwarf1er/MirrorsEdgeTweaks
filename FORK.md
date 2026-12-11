@@ -66,7 +66,7 @@ Port whatever applies, such as a version badge or a new third-party notice.
 | --- | --- |
 | Builds the unchanged upstream projects with Avalonia | `build/Avalonia.BeforeSdk.targets`, and `Directory.Build.props` and `Directory.Build.targets` in each project folder |
 | WPF compatibility layer, so upstream's view models and services compile unchanged | `MirrorsEdgeTweaks/Compat/` |
-| Avalonia interface | `*.axaml`, `*.axaml.cs`, `*.Avalonia.cs`, `Behaviors/SmoothScroll.cs`, `Helpers/DialogContent.cs`, `Helpers/UiThread.cs` |
+| Avalonia interface and startup | `*.axaml`, `*.axaml.cs`, `*.Avalonia.cs`, `Program.cs`, `Behaviors/SmoothScroll.cs`, `Helpers/DialogContent.cs`, `Helpers/UiThread.cs`, `Helpers/UserDataFolders.cs` (creates the user data folders that upstream's caches, backups and logs go in) |
 | Services used in place of upstream's outside Windows, registered in `App.axaml.cs` | `Services/WineGameLauncher.cs`, `Services/WineLanguageRegistry.cs`, `Services/UnixSteamService.cs` |
 | Services used on every platform, registered in `App.axaml.cs` | `Services/PlatformSettingsStore.cs` (settings location for AppImage and macOS, and the Steam copy on first launch) |
 | Wine, Steam and screen helpers | `Helpers/WinePrefix.cs`, `WineRegistryFile.cs`, `WineRunner.cs`, `SteamLibraryLocator.cs`, `ExecutableLocator.cs`, `PeVersionInfo.cs`, `ScreenSizes.cs`, `ScreenResolutions.cs` |
