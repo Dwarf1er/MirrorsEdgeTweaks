@@ -47,8 +47,9 @@ dotnet test --configuration Release --explicit only
 
 ## Releases
 
-The [Build workflow](.github/workflows/build.yml) builds, tests and packages Windows, Linux and macOS builds on every push.
-Pushing a version tag creates a draft release with all of them. Tags are named after the upstream release they build on,
+The [CI workflow](.github/workflows/ci.yml) builds and tests on Windows, Linux and macOS on every push that changes code.
+The [Build workflow](.github/workflows/build.yml) also packages each build. Pushing a version tag runs it and creates a draft release with all of them,
+and it can be run by hand from the Actions tab to try the packages before tagging. Tags are named after the upstream release they build on,
 with a counter for this build's own releases of it: `5.0.0-avalonia.1`, then `5.0.0-avalonia.2`, and `5.1.0-avalonia.1` after merging upstream's 5.1.0.
 
 ## Social preview

@@ -1,10 +1,12 @@
 name: Build
 
 # Builds, tests, publishes and packages the app for every supported platform.
-# CI and Release both run this workflow. Each package is uploaded as an artifact named package-<rid>.
+# Release runs this workflow, and it can be run by hand from the Actions tab to try the packages before tagging.
+# Each package is uploaded as an artifact named package-<rid>.
 
 on:
   workflow_call:
+  workflow_dispatch:
 
 jobs:
   build:
